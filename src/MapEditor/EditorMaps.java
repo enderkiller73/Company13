@@ -21,6 +21,8 @@ public class EditorMaps {
             // add("Level_Ten");
             // add("DemoLevelOneMap");
             add("SecretLevel_One");
+            add("SecretLevel_Two");
+            add("SecretLevel_Three");
         }};
     }
 
@@ -54,6 +56,10 @@ public class EditorMaps {
             //     return new DemoLevelOneMap();
             case "SecretLevel_One":
                 return new SecretLevel_One();
+            case "SecretLevel_Two":
+                return new SecretLevel_Two();
+            case "SecretLevel_Three":
+                return new SecretLevel_Three();
             default:
                 throw new RuntimeException("Unrecognized map name");
         }
