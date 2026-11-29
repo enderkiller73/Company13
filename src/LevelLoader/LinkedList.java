@@ -2,9 +2,9 @@
 package LevelLoader;
 
 public class LinkedList<T> {
-  private Node<T> head;
-  private Node<T> tail;
-  private int size;
+  public Node<T> head;
+  public Node<T> tail;
+  public int size;
 
   // Node
   public static class Node<T> {
@@ -48,6 +48,17 @@ public class LinkedList<T> {
     size++;
   }
 
+  public T getData(int index) {
+    Node<T> node = this.tail;
+    if (index < 0 || index >= size) {
+      throw new IndexOutOfBoundsException();
+    }
+    for (int i = size - 1; i > index; i--) {
+      node = node.prev;
+    }
+    return node.data;
+  }
+
   public Node<T> get(int index) {
     Node<T> node = this.tail;
     if (index < 0 || index >= size) {
@@ -60,15 +71,15 @@ public class LinkedList<T> {
   }
 
   public void addBonus(Node<T> bonus, int index) {
-		Node<T> node = this.tail;
-		if (index < 0 || index >= size) {
-		    throw new IndexOutOfBoundsException();
-		}
-		for (int i = size - 1; i > index; i--) {
-			node = node.prev;
-		}
-		node.bonus = bonus;
-		bonus.prev = node;
-		
-	}
+    Node<T> node = this.tail;
+    if (index < 0 || index >= size) {
+      throw new IndexOutOfBoundsException();
+    }
+    for (int i = size - 1; i > index; i--) {
+      node = node.prev;
+    }
+    node.bonus = bonus;
+    bonus.prev = node;
+
+  }
 }

@@ -15,19 +15,16 @@ import Level.PlayerListener;
 import Maps.*;
 import Players.Rose;
 import Utils.SpeedrunTimer;
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.geom.Point2D;
-import java.util.Random;
-
-import LevelLopader.*;
+import java.util.function.Supplier;
+import LevelLoader.LinkedList;
+import LevelLoader.LinkedList.Node;
 
 // This class is for when the platformer game is actually being played
 public class PlayLevelScreen extends Screen implements PlayerListener {
@@ -43,15 +40,19 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   private final SpeedrunTimer speedrunTimer = new SpeedrunTimer();
   private final KeyLocker speedrunKeyLocker = new KeyLocker();
   private boolean speedrunTimerVisible;
-  private final Random deathOutcomeRandom = new Random();
-  private DeathCutsceneScreen deathCutsceneScreen;
 
+  // Level route: each node holds a recipe that builds a fresh Map
+  private LinkedList<Supplier<Map>> levelList;
+  private Node<Supplier<Map>> currentNode;
+  private boolean bonusRequested; // set by a level (door, pickup) before it completes
+  private boolean returnedFromBonus; // stops the bonus from being entered twice
+
+  private DeathCutsceneScreen deathCutsceneScreen;
   protected ScreenCoordinator screenCoordinator;
   protected Map map;
   protected Player player;
-  protected PlayLevelScreenState playLevelScreenState;
   protected int screenTimer;
-  protected int currentLevel = 1;
+  protected int currentLevel = 0; // index of the MAIN level; bonus maps don't change it
   protected LevelClearedScreen levelClearedScreen;
   protected LevelLoseScreen levelLoseScreen;
   protected boolean levelCompletedStateChangeStart;
@@ -59,9 +60,13 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   protected GameObject gameObject;
   protected float scaleX = 1f;
   protected float scaleY = 1f;
-  // protected float changeScaleX = 0.01f;
-  // protected float changeScaleY = 0.01f;
-  // protected float prevY;
+
+  // This enum represents the different states this screen can be in
+  private enum PlayLevelScreenState {
+    LEVEL_INTRO, RUNNING, LEVEL_COMPLETED, LEVEL_LOSE, DEATH_CUTSCENE
+  }
+
+  private PlayLevelScreenState playLevelScreenState;
 
   public PlayLevelScreen(ScreenCoordinator screenCoordinator) {
     this.screenCoordinator = screenCoordinator;
@@ -75,31 +80,25 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
       gameObject.setScaleX(scaleX);
       gameObject.setScaleY(scaleY);
     }
-    // gameObject.getCalibratedYLocation();
 
+    levelList = new LinkedList<>();
+    levelList.add(TutorialMap::new);
+    levelList.add(LevelTwo::new);
+    levelList.add(Level_Three::new);
+    levelList.add(Level_Four::new);
+    levelList.add(Level_Five::new);
+    // Bonus hanging off level two (index 1):
+    // levelList.addBonus(new Node<>(BonusMap::new), 1);
+
+    currentNode = levelList.get(0);
+    currentLevel = 0;
+    bonusRequested = false;
+    returnedFromBonus = false;
     loadLevel();
   }
 
   private void loadLevel() {
     map = createLevelMap();
-    // if (gameObject.compareYChange() > 0) {
-    // scaleX = scaleX + changeScaleX;
-    // scaleY = scaleY + changeScaleY;
-    // } else if (gameObject.compareYChange() < 0) {
-    // scaleX = scaleX - changeScaleX;
-    // scaleY = scaleY - changeScaleY;
-    // } else {
-    // while (scaleX != 1 && scaleY != 1) {
-    // if (gameObject.compareYChange() > 0) {
-    // scaleX -= changeScaleX;
-    // scaleY -= changeScaleY;
-    // }
-    // if (gameObject.compareYChange() < 0) {
-    // scaleX += changeScaleX;
-    // scaleY += changeScaleY;
-    // }
-    // }
-    // }
 
     player = new Rose(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y, scaleX, scaleY);
     player.setMap(map);
@@ -114,227 +113,255 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     screenCoordinator.startLevelMusic(currentLevel);
   }
 
+  // Calls the recipe, so every load gets a brand-new Map (fresh camera, enemies,
+  // etc.)
   private Map createLevelMap() {
-        switch (currentLevel) {
-        case 1:
-          ret
-         2:
-          ret
-         3:
-          ret
-         4:
-          ret
-         5:
-          ret
-        ase 6:
-      //     ret
-      //  7:
-      //     ret
-      //  8:
-      //     ret
-      //  9:
-      //     ret
-      de :
-          thro
-        
-    
-  
+    return currentNode.data.get();
+  }
 
-      if (playLevelScree
-        deathCutsceneScreen.update();
+  // A bonus node is one that hangs off a main node's bonus pointer
+  private boolean isBonusNode() {
+    return currentNode.prev != null && currentNode.prev.bonus == currentNode;
+  }
+
+  private boolean isLastLevel() {
+    return !isBonusNode() && currentNode.next == null;
+  }
+
+  // Called by a level (hidden door, collectible, etc.) before it completes
+  public void requestBonus() {
+    if (!returnedFromBonus && !isBonusNode()) {
+      bonusRequested = true;
+    }
+  }
+
+  // Decides where to go after a level is cleared
+  private void advance() {
+    if (isBonusNode()) {
+      // Backtrack to the main level that owns this bonus (built fresh)
+      currentNode = currentNode.prev;
+      returnedFromBonus = true;
+      loadLevel();
       return;
-      
-    i
-        speedrunKeyLocker.unlockKe
-      se if (!speedrunKeyLocker.isKeyLock
-        speedrunTimerVisible = !speedrunTimerVisible;
+    }
+
+    if (bonusRequested && currentNode.bonus != null) {
+      // Enter the bonus map; currentLevel stays the same
+      bonusRequested = false;
+      currentNode = currentNode.bonus;
+      loadLevel();
+      return;
+    }
+
+    bonusRequested = false;
+    if (currentNode.next == null) {
+      goBackToMenu();
+    } else {
+      currentNode = currentNode.next;
+      currentLevel++;
+      returnedFromBonus = false;
+      loadLevel();
+    }
+  }
+
+  public void update() {
+    if (playLevelScreenState == PlayLevelScreenState.DEATH_CUTSCENE) {
+      deathCutsceneScreen.update();
+      return;
+    }
+    if (Keyboard.isKeyUp(Key.T)) {
+      speedrunKeyLocker.unlockKey(Key.T);
+    } else if (!speedrunKeyLocker.isKeyLocked(Key.T)) {
+      speedrunTimerVisible = !speedrunTimerVisible;
       speedrunKeyLocker.lockKey(Key.T);
-      
-    i
-            && levelTitleTimer < LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAME
-        lTitleTimer++;
-      
-    s
-        case LEVEL_INTRO:
-          spawnIntroTim
-        if (spawnIntroTime
-            playLevelScreenState = PlayLevelScreenSt
-          speedrunTimer.start();
-          
-        b
-         RUNNI
-          player.up
-        map.update(playe
-        break;
-         LEVEL
-          if (levelComplete
-            screenTimer = 130;
-          levelCompletedStat
-          se {
-            leve
-          screenTimer--;
-          if (screenTime
-              if (currentLevel < 
-                currentLevel++;
-              loadLevel();
-              se {
-                goBa
-              
-            
-          
-        b
-         LEVEL
-          levelLoseScr
-        break;
-        
-    
-  
-
-      // based on screen state, draw appropriate grap
+    }
+    if (currentLevel == 0 && playLevelScreenState == PlayLevelScreenState.RUNNING
+        && levelTitleTimer < LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAMES) {
+      levelTitleTimer++;
+    }
     switch (playLevelScreenState) {
-        case LEVEL_INTRO:
-          drawSpawnIntr
+      case LEVEL_INTRO:
+        spawnIntroTimer++;
+        if (spawnIntroTimer >= SPAWN_INTRO_FRAMES) {
+          playLevelScreenState = PlayLevelScreenState.RUNNING;
+          speedrunTimer.start();
+        }
         break;
-         RUNNI
-          graphicsH
+      case RUNNING:
+        player.update();
+        map.update(player);
+        break;
+      case LEVEL_COMPLETED:
+        if (levelCompletedStateChangeStart) {
+          screenTimer = 130;
+          levelCompletedStateChangeStart = false;
+        } else {
+          levelClearedScreen.update();
+          screenTimer--;
+          if (screenTimer == 0) {
+            advance();
+          }
+        }
+        break;
+      case LEVEL_LOSE:
+        levelLoseScreen.update();
+        break;
+      case DEATH_CUTSCENE:
+        break;
+      default:
+        break;
+    }
+  }
+
+  public void draw(GraphicsHandler graphicsHandler) {
+    // based on screen state, draw appropriate graphics
+    switch (playLevelScreenState) {
+      case LEVEL_INTRO:
+        drawSpawnIntro(graphicsHandler);
+        break;
+      case RUNNING:
+        graphicsHandler.beginZoom(map.getZoom(), ScreenManager.getScreenWidth() / 2f,
+            ScreenManager.getScreenHeight() / 2f);
         map.draw(graphicsHandler);
-            
-        player.draw(graphicsHandle
+        player.draw(graphicsHandler);
         graphicsHandler.endZoom();
-        drawLevelTitle(graphicsHan
+        drawLevelTitle(graphicsHandler);
         break;
-         LEVEL
-          levelClearedScree
+      case LEVEL_COMPLETED:
+        levelClearedScreen.draw(graphicsHandler);
         break;
-         LEVEL
-          levelLoseScr
+      case LEVEL_LOSE:
+        levelLoseScreen.draw(graphicsHandler);
         break;
-         DEATH
-          deathCutsceneScr
+      case DEATH_CUTSCENE:
+        deathCutsceneScreen.draw(graphicsHandler);
         return;
-        
-    i
-        String text = speedrunT
-      int textWidth = graphicsHandler.getGraphics().g
+    }
+    if (speedrunTimerVisible) {
+      String text = speedrunTimer.getFormattedTime();
+      int textWidth = graphicsHandler.getGraphics().getFontMetrics(SPEEDRUN_FONT).stringWidth(text);
       int x = ScreenManager.getScreenWidth() - textWidth - 20;
-      graphicsHandler.drawFilledRectangle(x - 8, 12, textWidth
+      graphicsHandler.drawFilledRectangle(x - 8, 12, textWidth + 16, 30, new Color(0, 0, 0, 180));
       graphicsHandler.drawString(text, x, 34, SPEEDRUN_FONT, Color.WHITE);
-      
-    
-  
+    }
+  }
 
-      if (currentLevel != 1 || spawnIntroTimer < SPAWN_INTRO_F
-            || levelTitleTimer >= LEVEL_TITLE_HOLD_FRAMES + LEVEL
-        rn;
-      
-    f
-            / (float) LEVEL_TITLE_FADE_FRAMES;
-        2D overlay = (Graphics2D) graphics
+  private void drawLevelTitle(GraphicsHandler graphicsHandler) {
+    if (currentLevel != 1 || spawnIntroTimer < SPAWN_INTRO_FRAMES
+        || levelTitleTimer >= LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAMES) {
+      return;
+    }
+    float opacity = 1f - Math.max(0, levelTitleTimer - LEVEL_TITLE_HOLD_FRAMES)
+        / (float) LEVEL_TITLE_FADE_FRAMES;
+    Graphics2D overlay = (Graphics2D) graphicsHandler.getGraphics().create();
     overlay.setComposite(AlphaComposite.SrcOver.derive(opacity));
-    overlay.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING
+    overlay.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     overlay.setFont(LEVEL_TITLE_FONT);
-    int textWidth = overlay.getFontMet
+    int textWidth = overlay.getFontMetrics().stringWidth(LEVEL_TITLE_TEXT);
     int textX = (ScreenManager.getScreenWidth() - textWidth) / 2;
-    int textY = ScreenManager.getScreenHeight() * 2 / 5 + overlay
+    int textY = ScreenManager.getScreenHeight() * 2 / 5 + overlay.getFontMetrics().getAscent();
     overlay.setColor(new Color(245, 233, 213));
-    overlay.drawString(LEVEL_TITLE_TEXT, textX,
+    overlay.drawString(LEVEL_TITLE_TEXT, textX, textY);
     overlay.dispose();
-    
-  
+  }
 
-      float progress = Math.max(0f, Math.min(1f,
-        (spawnIntroTimer - SPOTLIGHT_HOLD_FRAM
-        ress = progress * progress * (3f - 2f * progress);
-    
+  private void drawSpawnIntro(GraphicsHandler graphicsHandler) {
+    float progress = Math.max(0f, Math.min(1f,
+        (spawnIntroTimer - SPOTLIGHT_HOLD_FRAMES) / (float) (SPAWN_INTRO_FRAMES - SPOTLIGHT_HOLD_FRAMES)));
+    progress = progress * progress * (3f - 2f * progress);
 
-    float focusY = player.getCalibratedYLocation() + player.getHeight() / 2f
-    float zoom = map.getZoom() * (SPAWN_START_ZOOM - (SPAWN_START_ZOOM - 1f) 
-    
+    float focusX = player.getCalibratedXLocation() + player.getWidth() / 2f;
+    float focusY = player.getCalibratedYLocation() + player.getHeight() / 2f;
+    float zoom = map.getZoom() * (SPAWN_START_ZOOM - (SPAWN_START_ZOOM - 1f) * progress);
 
+    graphicsHandler.beginZoom(zoom, focusX, focusY);
     map.draw(graphicsHandler);
-    player.draw(graphicsHandle
+    player.draw(graphicsHandler);
     graphicsHandler.endZoom();
-    
 
-    int screenHeight = ScreenManager.getScreenHeight(
-    float startRadius = Math.max(player.getWidth(), pla
+    int screenWidth = ScreenManager.getScreenWidth();
+    int screenHeight = ScreenManager.getScreenHeight();
+    float startRadius = Math.max(player.getWidth(), player.getHeight()) * 2.5f;
     float screenRadius = (float) Math.hypot(screenWidth, screenHeight);
-    float radius = startRadius + (screenRadius - startRadius) * progres
+    float radius = startRadius + (screenRadius - startRadius) * progress;
     int darkness = Math.round(220f * (1f - progress));
-    
 
+    Graphics2D overlay = (Graphics2D) graphicsHandler.getGraphics().create();
     overlay.setPaint(new RadialGradientPaint(
         new Point2D.Float(focusX, focusY),
         Math.max(radius, 1f),
-        new float[] { 0f, 0.3
+        new float[] { 0f, 0.35f, 1f },
         new Color[] {
-            new Color
-            new Color(0, 0, 0, Mat
+            new Color(0, 0, 0, 0),
+            new Color(0, 0, 0, Math.round(darkness * 0.35f)),
             new Color(0, 0, 0, darkness)
-            
-        ve
+        }));
+    overlay.fillRect(0, 0, screenWidth, screenHeight);
     overlay.dispose();
-    
-  
+  }
 
-      return playLevelScreenState;
-    
-  
+  public PlayLevelScreenState getPlayLevelScreenState() {
+    return playLevelScreenState;
+  }
 
-      return playLevelScreenSt
-    
-  
+  public boolean isRunning() {
+    return playLevelScreenState == PlayLevelScreenState.RUNNING;
+  }
 
-      speedrunTimer.pause();
-    
-  
+  public void pauseSpeedrunTimer() {
+    speedrunTimer.pause();
+  }
 
-      speedrunTimer.resume();
+  public void resumeSpeedrunTimer() {
+    speedrunTimer.resume();
+  }
+
+  @Override
+  public void onLevelCompletionTriggered() {
+    if (isLastLevel()) {
+      speedrunTimer.finish();
     }
+    if (currentLevel == 1 || isLastLevel()) {
+      screenCoordinator.stopLevelMusic();
+    }
+  }
 
-
-  public vo
-      if (currentLevel == 5) {
-        speedrunTimer.finish
-      
-    i
-        screenCoordinator.stopLevelMusic();
-      
-    
-  
-
-  public vo
-      if (playLevelScreenState != 
-        if (currentLevel == 5) {
-          speedrunTimer.finish
-        levelClearedScreen.setS
-        
-      p
+  @Override
+  public void onLevelCompleted() {
+    if (playLevelScreenState != PlayLevelScreenState.LEVEL_COMPLETED) {
+      if (isLastLevel()) {
+        speedrunTimer.finish();
+        levelClearedScreen.setSpeedrunTime(speedrunTimer.getFormattedTime());
+      }
+      playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
       levelCompletedStateChangeStart = true;
-      
-    
-  
+    }
+  }
 
-      if (playLevelScreenState != PlayLevelScreenState.RUNNING) {
-            return;
-        }
-        if (deathOutcomeRandom.nextBoolean()) {
-            speedrunTimer.finish();
-            playLevelScreenState = PlayLevelScreenState.DEATH_CUTSCENE;
-            deathCutsceneScreen = new DeathCutsceneScreen(screenCoordinator, this::goBackToMenu);
-            deathCutsceneScreen.initialize();
-   
+  public void onDeath() {
+    if (playLevelScreenState != PlayLevelScreenState.RUNNING) {
+      return;
+    }
+    if ((int) (Math.random() * 1000) + 1 == 1000) {
+      speedrunTimer.finish();
+      playLevelScreenState = PlayLevelScreenState.DEATH_CUTSCENE;
+      deathCutsceneScreen = new DeathCutsceneScreen(screenCoordinator, this::goBackToMenu);
+      deathCutsceneScreen.initialize();
+    } else {
+      playLevelScreenState = PlayLevelScreenState.LEVEL_LOSE;
+    }
+  }
 
-        loadLevel();
-    
-  
+  public void resetLevel() {
+    loadLevel();
+  }
 
-      if (deathCutsceneScreen 
-        deathCutsceneScreen.close();
-      
-    s
-    screenCoordinator.setGa
-    
-  
+  public void goBackToMenu() {
+    if (deathCutsceneScreen != null) {
+      deathCutsceneScreen.close();
+    }
+    speedrunTimer.finish();
+    screenCoordinator.setGameState(GameState.MENU);
+  }
 
-  private enum PlayLevelScreenState {
+}
