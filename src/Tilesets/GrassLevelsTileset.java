@@ -399,7 +399,7 @@ public class GrassLevelsTileset extends Tileset {
                 .build();
 
         MapTileBuilder passableGroundTile = new MapTileBuilder(passableGroundFrame)
-                .withTileType(TileType.KILL);
+                .withTileType(TileType.PASSABLE);
 
         mapTiles.add(passableGroundTile);
 
