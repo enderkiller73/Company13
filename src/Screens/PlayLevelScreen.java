@@ -187,52 +187,77 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     }
   }
 
-    public void update() {
-        if (playLevelScreenState == PlayLevelScreenState.DEATH_CUTSCENE) {
-            deathCutsceneScreen.update();
-            return;
-        }
-        if (playLevelScreenState == PlayLevelScreenState.RANK_SCREEN) {
-            rankScreen.update();
-            return;
-        }
-        if (Keyboard.isKeyUp(Key.T)) {
-            speedrunKeyLocker.unlockKey(Key.T);
-        } else if (!speedrunKeyLocker.isKeyLocked(Key.T)) {
-            speedrunTimerVisible = !speedrunTimerVisible;
-            speedrunKeyLocker.lockKey(Key.T);
-        }
+  private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
+    int screenWidth = ScreenManager.getScreenWidth();
+    int screenHeight = ScreenManager.getScreenHeight();
+    float zoom = map.getZoom();
+    float playerX = player.getCalibratedXLocation() + player.getWidth() / 2f;
+    float playerY = player.getCalibratedYLocation() + player.getHeight() / 2f;
+    // map is drawn zoomed around the screen center, so move the light to match
+    float focusX = screenWidth / 2f + (playerX - screenWidth / 2f) * zoom;
+    float focusY = screenHeight / 2f + (playerY - screenHeight / 2f) * zoom;
+    float radius = Math.max(player.getWidth(), player.getHeight()) * 2.5f * 2f * zoom;
+
+    Graphics2D overlay = (Graphics2D) graphicsHandler.getGraphics().create();
+    overlay.setPaint(new RadialGradientPaint(
+        new Point2D.Float(focusX, focusY),
+        Math.max(radius, 1f),
+        new float[] { 0f, 0.35f, 1f },
+        new Color[] {
+            new Color(0, 0, 0, 0),
+            new Color(0, 0, 0, 77),
+            new Color(0, 0, 0, 220)
+        }));
+    overlay.fillRect(0, 0, screenWidth, screenHeight);
+    overlay.dispose();
+  }
+
+  public void update() {
+    if (playLevelScreenState == PlayLevelScreenState.DEATH_CUTSCENE) {
+      deathCutsceneScreen.update();
+      return;
+    }
+    if (playLevelScreenState == PlayLevelScreenState.RANK_SCREEN) {
+      rankScreen.update();
+      return;
+    }
+    if (Keyboard.isKeyUp(Key.T)) {
+      speedrunKeyLocker.unlockKey(Key.T);
+    } else if (!speedrunKeyLocker.isKeyLocked(Key.T)) {
+      speedrunTimerVisible = !speedrunTimerVisible;
+      speedrunKeyLocker.lockKey(Key.T);
+    }
     if (currentLevel == 0 && playLevelScreenState == PlayLevelScreenState.RUNNING
-                && levelTitleTimer < LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAMES) {
-            levelTitleTimer++;
+        && levelTitleTimer < LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAMES) {
+      levelTitleTimer++;
+    }
+    switch (playLevelScreenState) {
+      case LEVEL_INTRO:
+        spawnIntroTimer++;
+        if (spawnIntroTimer >= SPAWN_INTRO_FRAMES) {
+          playLevelScreenState = PlayLevelScreenState.RUNNING;
+          speedrunTimer.start();
         }
-        switch (playLevelScreenState) {
-            case LEVEL_INTRO:
-                spawnIntroTimer++;
-                if (spawnIntroTimer >= SPAWN_INTRO_FRAMES) {
-                    playLevelScreenState = PlayLevelScreenState.RUNNING;
-                    speedrunTimer.start();
-                }
-                break;
-            case RUNNING:
-                player.update();
-                map.update(player);
-                break;
-            case LEVEL_COMPLETED:
-                if (levelCompletedStateChangeStart) {
-                    screenTimer = 130;
-                    levelCompletedStateChangeStart = false;
-                } else {
-                    levelClearedScreen.update();
-                    screenTimer--;
-                    if (screenTimer == 0) {
+        break;
+      case RUNNING:
+        player.update();
+        map.update(player);
+        break;
+      case LEVEL_COMPLETED:
+        if (levelCompletedStateChangeStart) {
+          screenTimer = 130;
+          levelCompletedStateChangeStart = false;
+        } else {
+          levelClearedScreen.update();
+          screenTimer--;
+          if (screenTimer == 0) {
             advance();
-                    }
-                }
-                break;
-            case LEVEL_LOSE:
-                levelLoseScreen.update();
-                break;
+          }
+        }
+        break;
+      case LEVEL_LOSE:
+        levelLoseScreen.update();
+        break;
       case DEATH_CUTSCENE:
         break;
       default:
@@ -252,6 +277,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         map.draw(graphicsHandler);
         player.draw(graphicsHandler);
         graphicsHandler.endZoom();
+        if (map.hasSpookyLighting()) {
+          drawSpookyLighting(graphicsHandler);
+        }
         drawLevelTitle(graphicsHandler);
         break;
       case LEVEL_COMPLETED:
