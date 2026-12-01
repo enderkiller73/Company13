@@ -48,6 +48,10 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   private boolean returnedFromBonus; // stops the bonus from being entered twice
   private int secretLevelsCompleted;
   private boolean finalBonusApplied;
+  // Spooky Lights stuff (my commment quality is rapildy degrading)
+  private static final float SPOOKY_LIGHT_FOLLOW = 0.07f;
+  private float spookyLightX; // world position of the spooky light
+  private float spookyLightY;
 
   private DeathCutsceneScreen deathCutsceneScreen;
   private RankScreen rankScreen;
@@ -118,6 +122,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     levelCompletedStateChangeStart = false;
     playLevelScreenState = PlayLevelScreenState.LEVEL_INTRO;
     screenCoordinator.startLevelMusic(currentLevel);
+    spookyLightX = player.getX() + player.getWidth() / 2f;
+    spookyLightY = player.getY() + player.getHeight() / 2f;
   }
 
   // Calls the recipe, so every load gets a brand-new Map (fresh camera, enemies,
@@ -187,15 +193,14 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     }
   }
 
-  private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
+private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
     int screenWidth = ScreenManager.getScreenWidth();
     int screenHeight = ScreenManager.getScreenHeight();
     float zoom = map.getZoom();
-    float playerX = player.getCalibratedXLocation() + player.getWidth() / 2f;
-    float playerY = player.getCalibratedYLocation() + player.getHeight() / 2f;
-    // map is drawn zoomed around the screen center, so move the light to match
-    float focusX = screenWidth / 2f + (playerX - screenWidth / 2f) * zoom;
-    float focusY = screenHeight / 2f + (playerY - screenHeight / 2f) * zoom;
+    float lightX = spookyLightX - map.getCamera().getX();
+    float lightY = spookyLightY - map.getCamera().getY();
+    float focusX = screenWidth / 2f + (lightX - screenWidth / 2f) * zoom;
+    float focusY = screenHeight / 2f + (lightY - screenHeight / 2f) * zoom;
     float radius = Math.max(player.getWidth(), player.getHeight()) * 2.5f * 2f * zoom;
 
     Graphics2D overlay = (Graphics2D) graphicsHandler.getGraphics().create();
@@ -242,6 +247,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
       case RUNNING:
         player.update();
         map.update(player);
+        spookyLightX += (player.getX() + player.getWidth() / 2f - spookyLightX) * SPOOKY_LIGHT_FOLLOW;
+        spookyLightY += (player.getY() + player.getHeight() / 2f - spookyLightY) * SPOOKY_LIGHT_FOLLOW;
         break;
       case LEVEL_COMPLETED:
         if (levelCompletedStateChangeStart) {
