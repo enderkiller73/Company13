@@ -38,19 +38,20 @@ public class LevelLoseScreen extends Screen {
 
     @Override
     public void update() {
-        if (Keyboard.isKeyUp(Key.SPACE)) {
-            keyLocker.unlockKey(Key.SPACE);
-        }
-        if (Keyboard.isKeyUp(Key.ESC)) {
-            keyLocker.unlockKey(Key.ESC);
-        }
+        playLevelScreen.resetLevel();
+        // if (Keyboard.isKeyUp(Key.SPACE)) {
+        //     keyLocker.unlockKey(Key.SPACE);
+        // }
+        // if (Keyboard.isKeyUp(Key.ESC)) {
+        //     keyLocker.unlockKey(Key.ESC);
+        // }
 
         // if space is pressed, reset level. if escape is pressed, go back to main menu
-        if (Keyboard.isKeyDown(Key.SPACE) && !keyLocker.isKeyLocked(Key.SPACE)) {
-            playLevelScreen.resetLevel();
-        } else if (Keyboard.isKeyDown(Key.ESC) && !keyLocker.isKeyLocked(Key.ESC)) {
-            playLevelScreen.goBackToMenu();
-        }
+        // if (Keyboard.isKeyDown(Key.SPACE) && !keyLocker.isKeyLocked(Key.SPACE)) {
+        //     playLevelScreen.resetLevel();
+        // } else if (Keyboard.isKeyDown(Key.ESC) && !keyLocker.isKeyLocked(Key.ESC)) {
+        //     playLevelScreen.goBackToMenu();
+        // }
     }
 
     public void draw(GraphicsHandler graphicsHandler) {

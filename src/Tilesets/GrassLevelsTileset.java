@@ -390,7 +390,7 @@ public class GrassLevelsTileset extends Tileset {
                 .build();
 
         MapTileBuilder underGEscapeTile = new MapTileBuilder(underGEscapeFrame)
-                .withTileType(TileType.END);
+                .withTileType(TileType.BONUS);
 
         mapTiles.add(underGEscapeTile);
     

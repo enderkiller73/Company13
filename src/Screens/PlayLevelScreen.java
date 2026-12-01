@@ -92,7 +92,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     levelList.add(Level_Five::new);
     levelList.add(Level_Six::new);
     // Bonus hanging off level two (index 1):
-    // levelList.addBonus(new Node<>(BonusMap::new), 1);
+    levelList.addBonus(new Node<>(SecretLevel_One::new), 1);
+    levelList.addBonus(new Node<>(SecretLevel_Two::new), 2);
+    levelList.addBonus(new Node<>(SecretLevel_Three::new), 3);
 
     currentNode = levelList.get(0);
     currentLevel = 0;
@@ -305,7 +307,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   }
 
   private void drawLevelTitle(GraphicsHandler graphicsHandler) {
-    if (currentLevel != 1 || spawnIntroTimer < SPAWN_INTRO_FRAMES
+    if (currentLevel != 0 || spawnIntroTimer < SPAWN_INTRO_FRAMES
         || levelTitleTimer >= LEVEL_TITLE_HOLD_FRAMES + LEVEL_TITLE_FADE_FRAMES) {
       return;
     }
