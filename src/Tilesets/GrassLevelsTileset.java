@@ -358,6 +358,52 @@ public class GrassLevelsTileset extends Tileset {
 
         mapTiles.add(waterTile);
 
+    Frame topWaterFrame = new FrameBuilder(getSubImage(3,6))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder topWaterTile = new MapTileBuilder(topWaterFrame)
+                .withTileType(TileType.KILL);
+
+        mapTiles.add(topWaterTile);
+
+    Frame slickStoneFrame = new FrameBuilder(getSubImage(3,7))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder slickStoneTile = new MapTileBuilder(slickStoneFrame)
+                .withTileType(TileType.NOT_PASSABLE);
+
+        mapTiles.add(slickStoneTile);
+
+    Frame underGWaterFrame = new FrameBuilder(getSubImage(4,0))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder underGWaterTile = new MapTileBuilder(underGWaterFrame)
+                .withTileType(TileType.KILL);
+
+        mapTiles.add(underGWaterTile);
+
+    Frame underGEscapeFrame = new FrameBuilder(getSubImage(4,1))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder underGEscapeTile = new MapTileBuilder(underGEscapeFrame)
+                .withTileType(TileType.END);
+
+        mapTiles.add(underGEscapeTile);
+    
+        Frame passableGroundFrame = new FrameBuilder(getSubImage(0,3))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder passableGroundTile = new MapTileBuilder(passableGroundFrame)
+                .withTileType(TileType.KILL);
+
+        mapTiles.add(passableGroundTile);
+
         return mapTiles;
     }
+
 }
