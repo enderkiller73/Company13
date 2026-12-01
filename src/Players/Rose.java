@@ -268,29 +268,41 @@ public class Rose extends Player {
                 
             });
             put("DEATH_RIGHT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0),14)
+                    new FrameBuilder(spriteSheet.getSprite(8, 0),8)
+                            .withScale(2)
+                            .withBounds(8, 16, 16, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(8, 1),8)
+                            .withScale(2)
+                            .withBounds(8, 16, 16, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(8, 2),14)
+                            .withScale(2)
+                            .withBounds(8, 16, 16, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(9, 0),-1)
                             .withScale(2)
                             .withBounds(8, 16, 16, 16)
                             .build(),
             });
 
             put("DEATH_LEFT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0),14)
+                    new FrameBuilder(spriteSheet.getSprite(8, 0),8)
                             .withScale(2)
                             .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .withBounds(8, 16, 16, 16)
                             .build(),
-            });
-            put("DEATH_RIGHT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0),10)
+                   new FrameBuilder(spriteSheet.getSprite(8, 1),8)
                             .withScale(2)
                             .withBounds(8, 16, 16, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .build(),
-                    new FrameBuilder(spriteSheet.getSprite(0, 1),5)
+                    new FrameBuilder(spriteSheet.getSprite(8, 2),14)
                             .withScale(2)
                             .withBounds(8, 16, 16, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .build(),
-                    new FrameBuilder(spriteSheet.getSprite(0, 2),5)
+                    new FrameBuilder(spriteSheet.getSprite(9, 0),-1)
                             .withScale(2)
                             .withBounds(8, 16, 16, 16)
                             .build(),
