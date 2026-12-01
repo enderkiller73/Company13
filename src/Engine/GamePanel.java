@@ -1,7 +1,6 @@
 package Engine;
 
 import GameObject.Rectangle;
-import SpriteFont.SpriteFont;
 import javax.swing.*;
 import java.awt.*;
 
@@ -21,11 +20,15 @@ public class GamePanel extends JPanel {
 	private final Key fullscreenKey = Key.EQUALS;
 	private Thread gameLoopProcess;
 
+	private static final Font FPS_FONT = new Font(Font.MONOSPACED, Font.BOLD, 16);
+	private static final Color FPS_BG_COLOR = new Color(0, 0, 0, 180);
+	private static final Color FPS_GOOD_COLOR = new Color(134, 239, 172);
+	private static final Color FPS_LOW_COLOR = new Color(252, 165, 165);
+
 	private Key showFPSKey = Key.G;
-	private SpriteFont fpsDisplayLabel;
-	private boolean showFPS = false;
-	private int currentFPS;
-	private boolean doPaint;
+	private boolean showFPS = true;
+	private volatile int currentFPS;
+	private volatile boolean doPaint;
 
 	// The JPanel and various important class instances are setup here
 	public GamePanel(GameWindow gameWindow) {
@@ -40,8 +43,6 @@ public class GamePanel extends JPanel {
 		graphicsHandler = new GraphicsHandler();
 
 		screenManager = new ScreenManager();
-
-		fpsDisplayLabel = new SpriteFont("FPS", 4, 3, "Arial", 12, Color.black);
 
 		currentFPS = Config.TARGET_FPS;
 
@@ -101,16 +102,23 @@ public class GamePanel extends JPanel {
 		if (Keyboard.isKeyUp(showFPSKey)) {
 			keyLocker.unlockKey(showFPSKey);
 		}
-
-		fpsDisplayLabel.setText("FPS: " + currentFPS);
 	}
 
 	public void draw() {
 		screenManager.draw(graphicsHandler);
 
 		if (showFPS) {
-			fpsDisplayLabel.draw(graphicsHandler);
+			drawFPSCounter(graphicsHandler);
 		}
+	}
+
+	private void drawFPSCounter(GraphicsHandler graphicsHandler) {
+		int fps = currentFPS;
+		String text = "FPS: " + fps;
+		int textWidth = graphicsHandler.getGraphics().getFontMetrics(FPS_FONT).stringWidth(text);
+		Color textColor = fps >= Config.TARGET_FPS - 5 ? FPS_GOOD_COLOR : FPS_LOW_COLOR;
+		graphicsHandler.drawFilledRectangle(12, 12, textWidth + 16, 28, FPS_BG_COLOR);
+		graphicsHandler.drawString(text, 20, 32, FPS_FONT, textColor);
 	}
 
 	@Override
