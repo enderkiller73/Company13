@@ -8,10 +8,10 @@ public class LinkedList<T> {
 
   // Node
   public static class Node<T> {
-    T data;
-    Node<T> next;
-    Node<T> prev;
-    Node<T> bonus;
+    public T data;
+    public Node<T> next;
+    public Node<T> prev;
+    public Node<T> bonus;
 
     public Node(T data) {
       this.data = data;

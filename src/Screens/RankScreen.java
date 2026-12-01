@@ -10,6 +10,7 @@ import Engine.ScreenManager;
 import Engine.SoundEffectPlayer;
 import Game.ScreenCoordinator;
 import Utils.SpeedrunRank;
+import Utils.SpeedrunTimer;
 
 import javax.imageio.ImageIO;
 import javax.sound.sampled.LineUnavailableException;
@@ -29,6 +30,7 @@ public class RankScreen extends Screen implements AutoCloseable {
     private static final Color CARD_COLOR = new Color(22, 18, 34);
     private static final Color HEADER_COLOR = new Color(245, 233, 213);
     private static final Color MUTED_TEXT_COLOR = new Color(190, 190, 208);
+    private static final Color BONUS_TEXT_COLOR = new Color(134, 239, 172);
     private static final Color TIER_FILL_DEFAULT = new Color(30, 26, 46);
     private static final Color TIER_BORDER_DEFAULT = new Color(75, 68, 102);
 
@@ -37,6 +39,7 @@ public class RankScreen extends Screen implements AutoCloseable {
     private static final Font RANK_LETTER_FONT = new Font("Georgia", Font.BOLD, 112);
     private static final Font RANK_TITLE_FONT = new Font("Georgia", Font.BOLD, 22);
     private static final Font TIME_FONT = new Font(Font.MONOSPACED, Font.BOLD, 26);
+    private static final Font BONUS_FONT = new Font(Font.MONOSPACED, Font.BOLD, 14);
     private static final Font TIER_LETTER_FONT = new Font("Georgia", Font.BOLD, 20);
     private static final Font TIER_TIME_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 14);
     private static final Font PROMPT_FONT = new Font("Georgia", Font.PLAIN, 18);
@@ -47,20 +50,32 @@ public class RankScreen extends Screen implements AutoCloseable {
     private final Runnable returnToMenu;
     private final SpeedrunRank rank;
     private final String formattedTime;
+    private final int secretLevelsCompleted;
+    private final long bonusMillis;
+    private final long rawElapsedMillis;
     private final KeyLocker keyLocker = new KeyLocker();
     private BufferedImage rankImage;
     private SoundEffectPlayer rankSound;
     private boolean returned;
 
     public RankScreen(Runnable returnToMenu, long elapsedMillis, String formattedTime) {
-        this(null, returnToMenu, elapsedMillis, formattedTime);
+        this(null, returnToMenu, elapsedMillis, formattedTime, 0, 0L, elapsedMillis);
     }
 
     public RankScreen(ScreenCoordinator screenCoordinator, Runnable returnToMenu, long elapsedMillis, String formattedTime) {
+        this(screenCoordinator, returnToMenu, elapsedMillis, formattedTime, 0, 0L, elapsedMillis);
+    }
+
+    public RankScreen(ScreenCoordinator screenCoordinator, Runnable returnToMenu,
+            long finalElapsedMillis, String formattedFinalTime,
+            int secretLevelsCompleted, long bonusMillis, long rawElapsedMillis) {
         this.screenCoordinator = screenCoordinator;
         this.returnToMenu = returnToMenu;
-        this.rank = SpeedrunRank.fromElapsedMillis(elapsedMillis);
-        this.formattedTime = formattedTime;
+        this.rank = SpeedrunRank.fromElapsedMillis(finalElapsedMillis);
+        this.formattedTime = formattedFinalTime;
+        this.secretLevelsCompleted = secretLevelsCompleted;
+        this.bonusMillis = bonusMillis;
+        this.rawElapsedMillis = rawElapsedMillis;
     }
 
     public SpeedrunRank getRank() {
@@ -167,10 +182,20 @@ public class RankScreen extends Screen implements AutoCloseable {
         drawCentered(graphicsHandler, rank.getTitle(), RANK_TITLE_FONT,
                 rank.getAccentColor(), screenWidth, cardY + 258);
 
-        drawCentered(graphicsHandler, "Final Time: " + formattedTime, TIME_FONT,
-                Color.WHITE, screenWidth, cardY + 305);
-
-        drawTierRow(graphicsHandler, screenWidth, cardY + 345);
+        if (bonusMillis > 0) {
+            drawCentered(graphicsHandler, "Final Time: " + formattedTime, TIME_FONT,
+                    Color.WHITE, screenWidth, cardY + 296);
+            String secretLabel = secretLevelsCompleted == 1 ? "1 secret" : secretLevelsCompleted + " secrets";
+            String bonusText = "Secret Bonus: -" + SpeedrunTimer.formatMillis(bonusMillis)
+                    + " (" + secretLabel + " | Raw: " + SpeedrunTimer.formatMillis(rawElapsedMillis) + ")";
+            drawCentered(graphicsHandler, bonusText, BONUS_FONT,
+                    BONUS_TEXT_COLOR, screenWidth, cardY + 324);
+            drawTierRow(graphicsHandler, screenWidth, cardY + 350);
+        } else {
+            drawCentered(graphicsHandler, "Final Time: " + formattedTime, TIME_FONT,
+                    Color.WHITE, screenWidth, cardY + 305);
+            drawTierRow(graphicsHandler, screenWidth, cardY + 345);
+        }
 
         drawCentered(graphicsHandler, "Press SPACE or ENTER to return to menu", PROMPT_FONT,
                 MUTED_TEXT_COLOR, screenWidth, cardY + cardHeight - 36);

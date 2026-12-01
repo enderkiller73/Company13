@@ -55,7 +55,7 @@ public class LevelLoseScreen extends Screen {
 
     public void draw(GraphicsHandler graphicsHandler) {
         int screenWidth = ScreenManager.getScreenWidth();
-        int screenHeight = ScreenManager.getScreenHeight()
+        int screenHeight = ScreenManager.getScreenHeight();
         graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), Color.black);
         loseMessage.draw(graphicsHandler);
         instructions.draw(graphicsHandler);

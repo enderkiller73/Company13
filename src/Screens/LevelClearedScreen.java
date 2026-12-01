@@ -11,7 +11,9 @@ import java.awt.*;
 public class LevelClearedScreen extends Screen {
     protected SpriteFont winMessage;
     private String speedrunTime;
+    private String bonusMessage;
     private static final Font SPEEDRUN_FONT = new Font(Font.MONOSPACED, Font.BOLD, 24);
+    private static final Font BONUS_FONT = new Font(Font.MONOSPACED, Font.BOLD, 18);
 
     public LevelClearedScreen() {
         initialize();
@@ -31,6 +33,10 @@ public class LevelClearedScreen extends Screen {
         this.speedrunTime = speedrunTime;
     }
 
+    public void setBonusMessage(String bonusMessage) {
+        this.bonusMessage = bonusMessage;
+    }
+
     public void draw(GraphicsHandler graphicsHandler) {
         // paint entire screen black and dislpay level cleared text
         graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), Color.black);
@@ -40,6 +46,12 @@ public class LevelClearedScreen extends Screen {
             int width = graphicsHandler.getGraphics().getFontMetrics(SPEEDRUN_FONT).stringWidth(text);
             graphicsHandler.drawString(text, (ScreenManager.getScreenWidth() - width) / 2,
                     295, SPEEDRUN_FONT, Color.WHITE);
+        }
+        if (bonusMessage != null) {
+            int width = graphicsHandler.getGraphics().getFontMetrics(BONUS_FONT).stringWidth(bonusMessage);
+            int y = speedrunTime != null ? 330 : 295;
+            graphicsHandler.drawString(bonusMessage, (ScreenManager.getScreenWidth() - width) / 2,
+                    y, BONUS_FONT, new Color(255, 215, 0));
         }
     }
 }

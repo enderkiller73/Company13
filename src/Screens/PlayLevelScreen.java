@@ -46,8 +46,11 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   private Node<Supplier<Map>> currentNode;
   private boolean bonusRequested; // set by a level (door, pickup) before it completes
   private boolean returnedFromBonus; // stops the bonus from being entered twice
+  private int secretLevelsCompleted;
+  private boolean finalBonusApplied;
 
   private DeathCutsceneScreen deathCutsceneScreen;
+  private RankScreen rankScreen;
   protected ScreenCoordinator screenCoordinator;
   protected Map map;
   protected Player player;
@@ -63,7 +66,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
   // This enum represents the different states this screen can be in
   private enum PlayLevelScreenState {
-    LEVEL_INTRO, RUNNING, LEVEL_COMPLETED, LEVEL_LOSE, DEATH_CUTSCENE
+    LEVEL_INTRO, RUNNING, LEVEL_COMPLETED, LEVEL_LOSE, DEATH_CUTSCENE, RANK_SCREEN
   }
 
   private PlayLevelScreenState playLevelScreenState;
@@ -87,6 +90,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     levelList.add(Level_Three::new);
     levelList.add(Level_Four::new);
     levelList.add(Level_Five::new);
+    levelList.add(Level_Six::new);
     // Bonus hanging off level two (index 1):
     // levelList.addBonus(new Node<>(BonusMap::new), 1);
 
@@ -94,6 +98,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     currentLevel = 0;
     bonusRequested = false;
     returnedFromBonus = false;
+    secretLevelsCompleted = 0;
+    finalBonusApplied = false;
     loadLevel();
   }
 
@@ -106,6 +112,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     map.update(player);
     levelClearedScreen = new LevelClearedScreen();
     levelLoseScreen = new LevelLoseScreen(this);
+    rankScreen = null;
     spawnIntroTimer = 0;
     levelTitleTimer = 0;
     levelCompletedStateChangeStart = false;
@@ -122,6 +129,13 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   // A bonus node is one that hangs off a main node's bonus pointer
   private boolean isBonusNode() {
     return currentNode.prev != null && currentNode.prev.bonus == currentNode;
+  }
+
+  private boolean isSecretLevel() {
+    return isBonusNode()
+        || map instanceof SecretLevel_One
+        || map instanceof SecretLevel_Two
+        || map instanceof SecretLevel_Three;
   }
 
   private boolean isLastLevel() {
@@ -155,7 +169,16 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
     bonusRequested = false;
     if (currentNode.next == null) {
-      goBackToMenu();
+      rankScreen = new RankScreen(
+          screenCoordinator,
+          this::goBackToMenu,
+          speedrunTimer.getElapsedMillis(),
+          speedrunTimer.getFormattedTime(),
+          secretLevelsCompleted,
+          speedrunTimer.getBonusMillis(),
+          speedrunTimer.getRawElapsedMillis());
+      rankScreen.initialize();
+      playLevelScreenState = PlayLevelScreenState.RANK_SCREEN;
     } else {
       currentNode = currentNode.next;
       currentLevel++;
@@ -167,6 +190,10 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     public void update() {
         if (playLevelScreenState == PlayLevelScreenState.DEATH_CUTSCENE) {
             deathCutsceneScreen.update();
+            return;
+        }
+        if (playLevelScreenState == PlayLevelScreenState.RANK_SCREEN) {
+            rankScreen.update();
             return;
         }
         if (Keyboard.isKeyUp(Key.T)) {
@@ -235,6 +262,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
         break;
       case DEATH_CUTSCENE:
         deathCutsceneScreen.draw(graphicsHandler);
+        return;
+      case RANK_SCREEN:
+        rankScreen.draw(graphicsHandler);
         return;
     }
     if (speedrunTimerVisible) {
@@ -329,9 +359,22 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   @Override
   public void onLevelCompleted() {
     if (playLevelScreenState != PlayLevelScreenState.LEVEL_COMPLETED) {
+      if (isSecretLevel()) {
+        secretLevelsCompleted++;
+        levelClearedScreen.setBonusMessage(
+            "Secret Level Bonus: -" + SpeedrunTimer.formatMillis(SpeedrunTimer.SECRET_LEVEL_BONUS_MILLIS));
+      }
       if (isLastLevel()) {
         speedrunTimer.finish();
+        if (!finalBonusApplied && secretLevelsCompleted > 0) {
+          speedrunTimer.applyBonusMillis(secretLevelsCompleted * SpeedrunTimer.SECRET_LEVEL_BONUS_MILLIS);
+          finalBonusApplied = true;
+        }
         levelClearedScreen.setSpeedrunTime(speedrunTimer.getFormattedTime());
+        if (speedrunTimer.getBonusMillis() > 0) {
+          levelClearedScreen.setBonusMessage(
+              "Secret Bonus: -" + SpeedrunTimer.formatMillis(speedrunTimer.getBonusMillis()));
+        }
       }
       playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
       levelCompletedStateChangeStart = true;
@@ -361,6 +404,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   public void goBackToMenu() {
     if (deathCutsceneScreen != null) {
       deathCutsceneScreen.close();
+    }
+    if (rankScreen != null) {
+      rankScreen.close();
     }
     speedrunTimer.finish();
     screenCoordinator.setGameState(GameState.MENU);

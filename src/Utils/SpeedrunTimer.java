@@ -5,9 +5,12 @@ import java.util.function.LongSupplier;
 
 // Measures real elapsed time independently of the game's frame rate.
 public class SpeedrunTimer {
+    public static final long SECRET_LEVEL_BONUS_MILLIS = 30_000L;
+
     private final LongSupplier clock;
     private long elapsedNanos;
     private long segmentStartedAt;
+    private long bonusMillis;
     private boolean started;
     private boolean running;
     private boolean finished;
@@ -22,6 +25,7 @@ public class SpeedrunTimer {
 
     public void reset() {
         elapsedNanos = 0;
+        bonusMillis = 0;
         started = false;
         running = false;
         finished = false;
@@ -55,7 +59,17 @@ public class SpeedrunTimer {
         }
     }
 
-    public long getElapsedMillis() {
+    public void applyBonusMillis(long bonusMillis) {
+        if (bonusMillis > 0) {
+            this.bonusMillis += bonusMillis;
+        }
+    }
+
+    public void addSecretLevelBonus() {
+        applyBonusMillis(SECRET_LEVEL_BONUS_MILLIS);
+    }
+
+    public long getRawElapsedMillis() {
         long totalNanos = elapsedNanos;
         if (running) {
             totalNanos += clock.getAsLong() - segmentStartedAt;
@@ -63,10 +77,26 @@ public class SpeedrunTimer {
         return totalNanos / 1_000_000L;
     }
 
-    public String getFormattedTime() {
-        long millis = getElapsedMillis();
+    public long getBonusMillis() {
+        return bonusMillis;
+    }
+
+    public long getElapsedMillis() {
+        return Math.max(0L, getRawElapsedMillis() - bonusMillis);
+    }
+
+    public static String formatMillis(long millis) {
+        long clamped = Math.max(0L, millis);
         return String.format(Locale.ROOT, "%02d:%02d.%03d",
-                millis / 60_000, (millis / 1_000) % 60, millis % 1_000);
+                clamped / 60_000, (clamped / 1_000) % 60, clamped % 1_000);
+    }
+
+    public String getFormattedRawTime() {
+        return formatMillis(getRawElapsedMillis());
+    }
+
+    public String getFormattedTime() {
+        return formatMillis(getElapsedMillis());
     }
 
     public SpeedrunRank getRank() {
