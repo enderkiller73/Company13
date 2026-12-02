@@ -4,6 +4,7 @@ import Enemies.BugEnemy;
 import Enemies.DinosaurEnemy;
 import Engine.ImageLoader;
 import EnhancedMapTiles.EndLevelBox;
+import EnhancedMapTiles.GnomeCollectable;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 import GameObject.Rectangle;
 import Level.*;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 public class SecretLevel_Three extends Map {
     public SecretLevel_Three() {
         super("SecretLevel_Three.txt", new SecretTileset3());
-        this.playerStartPosition = getMapTile(1, 13).getLocation();
+        this.playerStartPosition = getMapTile(1, 17).getLocation();
     }
 
 
@@ -60,7 +61,9 @@ public class SecretLevel_Three extends Map {
 
         // EndLevelBox endLevelBox = new EndLevelBox(getMapTile(32, 7).getLocation());
         // enhancedMapTiles.add(endLevelBox);
-
+        
+            GnomeCollectable gnomeCollectable = new GnomeCollectable(getMapTile(196, 16).getLocation());
+        enhancedMapTiles.add(gnomeCollectable);
 
         return enhancedMapTiles;
     }

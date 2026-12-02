@@ -49,6 +49,24 @@ public class CaterpillarBoss extends Enemy {
     @Override
    public void initialize() {
         super.initialize();
+        float moveAmountX = 0;
+        float moveAmountY = 0;
+
+        // add gravity (if in air, this will cause bug to fall)
+        moveAmountY += gravity;
+
+        // if on ground, walk forward based on facing direction
+        if (airGroundState == AirGroundState.GROUND) {
+            if (facingDirection == Direction.RIGHT) {
+                moveAmountX += movementSpeed;
+            } else {
+                moveAmountX -= movementSpeed;
+            }
+        }
+
+        // move bug
+        moveXHandleCollision(moveAmountX);
+
         spikeState = SpikeState.IDLE;
         prevSpikeState = spikeState;
         facingDirection = startFacingDirection;
