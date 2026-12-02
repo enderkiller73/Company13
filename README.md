@@ -42,4 +42,9 @@ It can be accessed at [https://a-r-t.github.io/SER-225-Game-Platformer/](https:/
 Changes to content in the `docs` folder will not show up on the website unless they are pushed to the `master` branch.
 
 ## Credits
-**Alex Thimineur**: Programmed the game, made the art.
+**Alex Thimineur**: Programmed the initial game and engine.
+
+**Kenneth Pappert**: Programmed the enemies, float, some levels, and made the art.
+**Michael Marino**: Programmed the dash, music, and Speedrun Timer.
+**Robert Yawson**: Programmed the platforms along with many other back-end tasks.
+**William Merwin**: Worked on some maps along with concepts for the game.

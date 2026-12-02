@@ -32,11 +32,11 @@ public class SecretLevel_One extends Map {
     private BufferedImage image;
 
     public SecretLevel_One() {
-        try {
-            image = ImageIO.read(new File(Config.RESOURCES_PATH, "SecretLevelBG.jpg"));
-        } catch (IOException e) {
-            System.err.println("Unable to load death cutscene image: " + e.getMessage());
-        }
+        // try {
+        //     image = ImageIO.read(new File(Config.RESOURCES_PATH, "SecretLevelBG.jpg"));
+        // } catch (IOException e) {
+        //     System.err.println("Unable to load death cutscene image: " + e.getMessage());
+        // }
         super("SecretLevel_One.txt", new SecretTileset());
         this.playerStartPosition = getMapTile(1, 17).getLocation();
     }
@@ -114,15 +114,15 @@ public class SecretLevel_One extends Map {
 //     }
 // }
 
-    // public void draw(GraphicsHandler graphicsHandler) {
-    //     int screenWidth = ScreenManager.getScreenWidth();
-    //     int screenHeight = ScreenManager.getScreenHeight();
-    //     graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), Color.black);
-    //     if (image != null) {
-    //         double scale = Math.min(screenWidth / (double) image.getWidth(), screenHeight / (double) image.getHeight());
-    //         int width = (int) Math.round(image.getWidth() * scale);
-    //         int height = (int) Math.round(image.getHeight() * scale);
-    //         graphicsHandler.drawImage(image, (screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
-    //     }
-    // }
+    public void draw(GraphicsHandler graphicsHandler) {
+        int screenWidth = ScreenManager.getScreenWidth();
+        int screenHeight = ScreenManager.getScreenHeight();
+        graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), Color.black);
+        if (image != null) {
+            double scale = Math.min(screenWidth / (double) image.getWidth(), screenHeight / (double) image.getHeight());
+            int width = (int) Math.round(image.getWidth() * scale);
+            int height = (int) Math.round(image.getHeight() * scale);
+            graphicsHandler.drawImage(image, (screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
+        }
+    }
 }

@@ -97,9 +97,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     levelList.add(Level_Five::new);
     levelList.add(Level_Six::new);
     // Bonus hanging off level two (index 1):
-    levelList.addBonus(new Node<>(SecretLevel_One::new), 1);
-    levelList.addBonus(new Node<>(SecretLevel_Two::new), 2);
-    levelList.addBonus(new Node<>(SecretLevel_Three::new), 3);
+    levelList.addBonus(new Node<>(SecretLevel_One::new), 0);
+    levelList.addBonus(new Node<>(SecretLevel_Two::new), 3);
+    levelList.addBonus(new Node<>(SecretLevel_Three::new), 4);
 
     currentNode = levelList.get(0);
     currentLevel = 0;

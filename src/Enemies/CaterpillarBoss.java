@@ -49,6 +49,27 @@ public class CaterpillarBoss extends Enemy {
     @Override
    public void initialize() {
         super.initialize();
+        facingDirection = startFacingDirection;
+        if (facingDirection == Direction.RIGHT) {
+            currentAnimationName = "WALK_RIGHT";
+        } else if (facingDirection == Direction.LEFT) {
+            currentAnimationName = "WALK_LEFT";
+        }
+        airGroundState = AirGroundState.GROUND;
+
+        spikeState = SpikeState.IDLE;
+        prevSpikeState = spikeState;
+        facingDirection = startFacingDirection;
+        currentAnimationName = "IDLE";
+    
+        airGroundState = AirGroundState.GROUND;
+
+        // every certain number of frames, the fireball will be shot out
+        shootWaitTimer = 60;
+    }
+
+    @Override
+    public void update(Player player) {
         float moveAmountX = 0;
         float moveAmountY = 0;
 
@@ -64,26 +85,11 @@ public class CaterpillarBoss extends Enemy {
             }
         }
 
-        // move bug
-        moveXHandleCollision(moveAmountX);
-
-        spikeState = SpikeState.IDLE;
-        prevSpikeState = spikeState;
-        facingDirection = startFacingDirection;
-        currentAnimationName = "IDLE";
-    
-        airGroundState = AirGroundState.GROUND;
-
-        // every certain number of frames, the fireball will be shot out
-        shootWaitTimer = 60;
-    }
-
-    @Override
-    public void update(Player player) {
-        float moveAmountY = 0;
+        
 
         moveAmountY += gravity;
 
+        moveXHandleCollision(moveAmountX);
         moveYHandleCollision(moveAmountY);
 
         if (shootWaitTimer == 0 && spikeState != SpikeState.SHOOT) {
@@ -164,24 +170,41 @@ public class CaterpillarBoss extends Enemy {
     }
      public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
         return new HashMap<String, Frame[]>() {{
-            put("IDLE", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(0, 0), 8)
-                            .withScale(2)
-                            .withBounds(7, 48, 56, 16)
+            put("IDLE_RIGHT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(0, 0), 12)
+                            .withScale(1)
+                            .withBounds(7, 25, 56, 35)
+                            .build(),
+            new FrameBuilder(spriteSheet.getSprite(0, 1), 12)
+                            .withScale(1)
+                            .withBounds(7, 25, 56, 35)
+                            .build()
+            });
+
+            put("IDLE_LEFT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(0, 0), 12)
+                            .withScale(1)
+                            .withBounds(7, 25, 56, 35)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+            new FrameBuilder(spriteSheet.getSprite(0, 1), 12)
+                            .withScale(1)
+                            .withBounds(7, 25, 56, 35)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .build()
             });
 
             put("SPORE_SHOOT", new Frame[] {
                     new FrameBuilder(spriteSheet.getSprite(1, 0), 20)
-                            .withScale(2)
+                            .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build(),
                     new FrameBuilder(spriteSheet.getSprite(1, 1), 30)
-                            .withScale(2)
+                            .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build(),
                     new FrameBuilder(spriteSheet.getSprite(1, 2), 20)
-                            .withScale(2)
+                            .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build()
             });
