@@ -1,6 +1,7 @@
 package Maps;
 
 import EnhancedMapTiles.EndLevelBox;
+import EnhancedMapTiles.GnomeCollectable;
 import Level.*;
 import Tilesets.GrassLevelsTileset;
 import Utils.Direction;
@@ -49,6 +50,9 @@ public class TutorialMap extends Map {
                 // enhancedMapTiles.add(hmp);
 
                 // enhancedMapTiles.add(new EndLevelBox(getMapTile(49, 10).getLocation()));
+                GnomeCollectable gnomeCollectable = new GnomeCollectable(getMapTile(6, 15).getLocation());
+                enhancedMapTiles.add(gnomeCollectable);
+
             return enhancedMapTiles;
     }
 

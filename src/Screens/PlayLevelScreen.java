@@ -40,6 +40,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   private final SpeedrunTimer speedrunTimer = new SpeedrunTimer();
   private final KeyLocker speedrunKeyLocker = new KeyLocker();
   private boolean speedrunTimerVisible;
+  private int completedCounter = 0;
 
   // Level route: each node holds a recipe that builds a fresh Map
   private LinkedList<Supplier<Map>> levelList;

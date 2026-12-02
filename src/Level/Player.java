@@ -40,8 +40,8 @@ public abstract class Player extends GameObject {
   protected float floatFallCounter = 0;
   protected float floatFallMax = 0;
   protected float floatSpeed = 0;
-  private static final int DEATH_HOLD_FRAMES = 30;
-  private int deathHoldTimer = 0;
+  protected float deathScreenFall = 3f;
+  protected float deathScreenFallMax = 15f;
 
   // values used to handle player movement
   protected float jumpForce = 0;
@@ -56,6 +56,7 @@ public abstract class Player extends GameObject {
   protected float airSpeed;
   protected float dashSpeedY = 0;
 
+  protected int completedTimer = 0;
   // values used to keep track of player's current state
   protected PlayerState playerState;
   protected PlayerState previousPlayerState;
@@ -777,18 +778,20 @@ public abstract class Player extends GameObject {
   // if player has beaten level, this will be the update cycle
   public void updateLevelCompleted() {
     // if player is not on ground, player should fall until it touches the ground
-    if (airGroundState != AirGroundState.GROUND && map.getCamera().containsDraw(this)) {
+    if (airGroundState != AirGroundState.GROUND && completedTimer < 120 && map.getCamera().containsDraw(this)) {
       currentAnimationName = "FALL_RIGHT";
       applyGravity();
       increaseMomentumY();
       super.update();
       moveYHandleCollision(moveAmountY);
+      completedTimer ++;
     }
     // move player to the right until it walks off screen
-    else if (map.getCamera().containsDraw(this)) {
+    else if (map.getCamera().containsDraw(this) && completedTimer < 120) {
       currentAnimationName = "WALK_RIGHT";
       super.update();
       moveXHandleCollision(walkSpeed);
+      completedTimer ++;
     } else {
       // tell all player listeners that the player has finished the level
       for (PlayerListener listener : listeners) {
@@ -801,7 +804,6 @@ public abstract class Player extends GameObject {
   public void updatePlayerDead() {
     // change player animation to DEATH
     if (!currentAnimationName.startsWith("DEATH")) {
-      deathHoldTimer = 0;
       if (facingDirection == Direction.RIGHT) {
         currentAnimationName = "DEATH_RIGHT";
       } else {
@@ -814,13 +816,19 @@ public abstract class Player extends GameObject {
     else if (currentFrameIndex != getCurrentAnimation().length - 1) {
       super.update();
     }
-    // hold briefly on the final death frame in place before triggering onDeath
-    else if (deathHoldTimer < DEATH_HOLD_FRAMES) {
-      deathHoldTimer++;
-    } else {
-      // tell all player listeners that the player has died in the level
-      for (PlayerListener listener : listeners) {
-        listener.onDeath();
+    // if death animation on last frame (it is set up not to loop back to start),
+    // player should continually fall until it goes off screen
+    else if (currentFrameIndex == getCurrentAnimation().length - 1) {
+      if (map.getCamera().containsDraw(this)) {
+        if (deathScreenFall < deathScreenFallMax) {
+          deathScreenFall *= 1.05;
+        }
+        moveY(deathScreenFall);
+      } else {
+        // tell all player listeners that the player has died in the level
+        for (PlayerListener listener : listeners) {
+          listener.onDeath();
+        }
       }
     }
   }

@@ -3,7 +3,6 @@ package Maps;
 
 import Enemies.BugEnemy;
 import Enemies.DinosaurEnemy;
-import Engine.ImageLoader;
 import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 import GameObject.Rectangle;
@@ -12,14 +11,32 @@ import NPCs.Walrus;
 import Tilesets.GrassLevelsTileset;
 import Tilesets.SecretTileset;
 import Utils.Direction;
+
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import Engine.*;
+import SpriteFont.SpriteFont;
+import java.awt.*;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
+import EnhancedMapTiles.GnomeCollectable;
 
 
 // Represents a test map to be used in a level
 public class SecretLevel_One extends Map {
-
+    private BufferedImage image;
 
     public SecretLevel_One() {
+        try {
+            image = ImageIO.read(new File(Config.IMAGES_PATH, "LeEpicDeathScreen.png"));
+        } catch (IOException e) {
+            System.err.println("Unable to load death cutscene image: " + e.getMessage());
+        }
         super("SecretLevel_One.txt", new SecretTileset());
         this.playerStartPosition = getMapTile(1, 13).getLocation();
     }
@@ -62,6 +79,9 @@ public class SecretLevel_One extends Map {
         // EndLevelBox endLevelBox = new EndLevelBox(getMapTile(32, 7).getLocation());
         // enhancedMapTiles.add(endLevelBox);
 
+        GnomeCollectable gnomeCollectable = new GnomeCollectable(getMapTile(96, 19).getLocation());
+        enhancedMapTiles.add(gnomeCollectable);
+
 
         return enhancedMapTiles;
     }
@@ -94,4 +114,15 @@ public class SecretLevel_One extends Map {
 //     }
 // }
 
+    public void draw(GraphicsHandler graphicsHandler) {
+        int screenWidth = ScreenManager.getScreenWidth();
+        int screenHeight = ScreenManager.getScreenHeight();
+        graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), Color.black);
+        if (image != null) {
+            double scale = Math.min(screenWidth / (double) image.getWidth(), screenHeight / (double) image.getHeight());
+            int width = (int) Math.round(image.getWidth() * scale);
+            int height = (int) Math.round(image.getHeight() * scale);
+            graphicsHandler.drawImage(image, (screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
+        }
+    }
 }

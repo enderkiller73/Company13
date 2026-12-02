@@ -11,12 +11,14 @@ import Level.*;
 import NPCs.Walrus;
 import Tilesets.GrassLevelsTileset;
 import Utils.Direction;
+
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 
 
 // Represents a test map to be used in a level
 public class LevelTwo extends Map {
-
 
     public LevelTwo() {
         super("leveltwo.txt", new GrassLevelsTileset());

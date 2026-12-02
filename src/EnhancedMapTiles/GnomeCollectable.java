@@ -15,11 +15,11 @@ import java.util.HashMap;
 // when the player touches it, it will tell the player that the level has been completed
 public class GnomeCollectable extends EnhancedMapTile {
     public int timesCollected = 0;
-    public boolean isIntersecting = false;
-    public boolean prevIntersect = false;
+    private boolean isIntersecting = false;
+    private boolean prevIntersect = false;
 
     public GnomeCollectable(Point location) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("gnomeCollectable.png"), 48, 48), TileType.PASSABLE);
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("gnomeCollectable.png"), 63, 63), TileType.PASSABLE);
     }
 
     @Override
@@ -29,12 +29,9 @@ public class GnomeCollectable extends EnhancedMapTile {
             player.completeLevel();
             isIntersecting = true;
         }
-
-        if (isIntersecting == true && prevIntersect == false) {
-            timesCollected ++;
+        else {
+            isIntersecting = false;
         }
-
-        isIntersecting = prevIntersect;
     }
 
     @Override
@@ -42,8 +39,8 @@ public class GnomeCollectable extends EnhancedMapTile {
         return new HashMap<String, Frame[]>() {{
             put("DEFAULT", new Frame[] {
                 new FrameBuilder(spriteSheet.getSprite(0, 0), 40)
-                        .withScale(3)
-                        .withBounds(1, 1, 14, 14)
+                        .withScale(1)
+                        .withBounds(18, 1, 36, 63)
                         .build(),
                 // new FrameBuilder(spriteSheet.getSprite(0, 1), 40)
                 //         .withScale(3)
