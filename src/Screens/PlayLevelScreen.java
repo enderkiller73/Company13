@@ -411,7 +411,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     if (isLastLevel()) {
       speedrunTimer.finish();
     }
-    if (currentLevel == 1 || isLastLevel()) {
+    if ((!isBonusNode() && (currentLevel == 1 || currentLevel == 3)) || isLastLevel()) {
       screenCoordinator.stopLevelMusic();
     }
   }
@@ -435,6 +435,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
           levelClearedScreen.setBonusMessage(
               "Secret Bonus: -" + SpeedrunTimer.formatMillis(speedrunTimer.getBonusMillis()));
         }
+        screenCoordinator.startVictoryMusic();
       }
       playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
       levelCompletedStateChangeStart = true;
@@ -469,6 +470,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
       rankScreen.close();
     }
     speedrunTimer.finish();
+    screenCoordinator.stopVictoryMusic();
     screenCoordinator.setGameState(GameState.MENU);
   }
 

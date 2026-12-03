@@ -47,6 +47,7 @@ public class ScreenCoordinator extends Screen {
 
   private MusicPlayer levelMusic;
   private String levelMusicFile;
+  private MusicPlayer victoryMusic;
   private Introbeforemenu introScreen;
 
   public GameState getGameState() {
@@ -100,11 +101,13 @@ public class ScreenCoordinator extends Screen {
               introScreen.close();
               introScreen = null;
             }
+            stopVictoryMusic();
             stopLevelMusic();
             startMenuMusic();
             currentScreen = new MenuScreen(this);
             break;
           case LEVEL:
+            stopVictoryMusic();
             if (menuMusic != null) {
               menuMusic.stop();
             }
@@ -201,15 +204,24 @@ public class ScreenCoordinator extends Screen {
       if (!menuMusic.isPlaying()) {
         menuMusic.play(true);
       }
-    } catch (IOException | UnsupportedAudioFileException | LineUnavailableException e) {
+    } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
       System.err.println("Unable to play menu music.");
       e.printStackTrace(System.err);
     }
   }
 
+  public static String getLevelMusicFile(int level) {
+    if (level >= 4) {
+      return "Silent Hill 2 OST - Fermata In Mistic Air.wav";
+    }
+    if (level >= 2) {
+      return "FinalBattle.wav";
+    }
+    return "Castlevania_ Symphony of the Night OST - Abandoned Pit.wav";
+  }
+
   public void startLevelMusic(int level) {
-    String musicFile = level >= 2 ? "FinalBattle.wav"
-        : "Castlevania_ Symphony of the Night OST - Abandoned Pit.wav";
+    String musicFile = getLevelMusicFile(level);
     if (levelMusic != null && !musicFile.equals(levelMusicFile)) {
       levelMusic.stop();
       levelMusic.close();
@@ -225,7 +237,7 @@ public class ScreenCoordinator extends Screen {
       if (!levelMusic.isPlaying()) {
         levelMusic.play(true);
       }
-    } catch (IOException | UnsupportedAudioFileException | LineUnavailableException e) {
+    } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
       System.err.println("Unable to play level music.");
       e.printStackTrace(System.err);
     }
@@ -234,6 +246,28 @@ public class ScreenCoordinator extends Screen {
   public void stopLevelMusic() {
     if (levelMusic != null) {
       levelMusic.stop();
+    }
+  }
+
+  public void startVictoryMusic() {
+    stopLevelMusic();
+    try {
+      if (victoryMusic == null) {
+        victoryMusic = new MusicPlayer("Final Fantasy VII - Victory Fanfare [HD] 0.wav");
+      }
+      victoryMusic.setVolume(musicVolume);
+      if (!victoryMusic.isPlaying()) {
+        victoryMusic.play(true);
+      }
+    } catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
+      System.err.println("Unable to play victory music.");
+      e.printStackTrace(System.err);
+    }
+  }
+
+  public void stopVictoryMusic() {
+    if (victoryMusic != null) {
+      victoryMusic.stop();
     }
   }
 
@@ -248,6 +282,9 @@ public class ScreenCoordinator extends Screen {
     }
     if (levelMusic != null) {
       levelMusic.setVolume(musicVolume);
+    }
+    if (victoryMusic != null) {
+      victoryMusic.setVolume(musicVolume);
     }
   }
 
