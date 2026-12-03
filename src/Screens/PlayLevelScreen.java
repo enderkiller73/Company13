@@ -12,6 +12,7 @@ import GameObject.GameObject;
 import Level.Map;
 import Level.Player;
 import Level.PlayerListener;
+import Level.TileType;
 import Maps.*;
 import Players.Rose;
 import Utils.SpeedrunTimer;
@@ -45,6 +46,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   // Level route: each node holds a recipe that builds a fresh Map
   private LinkedList<Supplier<Map>> levelList;
   private Node<Supplier<Map>> currentNode;
+  private Node<Supplier<Map>> bonusReturnNode; // main level to return to after the bonus track
   private boolean bonusRequested; // set by a level (door, pickup) before it completes
   private boolean returnedFromBonus; // stops the bonus from being entered twice
   private int secretLevelsCompleted;
@@ -97,11 +99,18 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     levelList.add(Level_Five::new);
     levelList.add(Level_Six::new);
     // Bonus hanging off level two (index 1):
-    levelList.addBonus(new Node<>(SecretLevel_One::new), 0);
-    levelList.addBonus(new Node<>(SecretLevel_Two::new), 3);
-    levelList.addBonus(new Node<>(SecretLevel_Three::new), 4);
+    Node<Supplier<Map>> secret1 = new Node<>(SecretLevel_One::new);
+    Node<Supplier<Map>> secret2 = new Node<>(SecretLevel_Two::new);
+
+    // Main level 1 -> Secret 1
+    levelList.addBonus(secret1, 0);
+
+    // Secret 1 -> Secret 2
+    secret1.bonus = secret2;
+    secret2.parent = secret1;
 
     currentNode = levelList.get(0);
+    bonusReturnNode = null;
     currentLevel = 0;
     bonusRequested = false;
     returnedFromBonus = false;
@@ -135,9 +144,9 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     return currentNode.data.get();
   }
 
-  // A bonus node is one that hangs off a main node's bonus pointer
+  // True for every node while travelling along a bonus track.
   private boolean isBonusNode() {
-    return currentNode.prev != null && currentNode.prev.bonus == currentNode;
+      return currentNode.parent != null;
   }
 
   private boolean isSecretLevel() {
@@ -153,30 +162,27 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
 
   // Called by a level (hidden door, collectible, etc.) before it completes
   public void requestBonus() {
-    if (!returnedFromBonus && !isBonusNode()) {
+    if (currentNode.bonus != null) {
       bonusRequested = true;
     }
   }
 
   // Decides where to go after a level is cleared
   private void advance() {
-    if (isBonusNode()) {
-      // Backtrack to the main level that owns this bonus (built fresh)
-      currentNode = currentNode.prev;
-      returnedFromBonus = true;
-      loadLevel();
-      return;
-    }
+    if ((bonusRequested || isBonusNode()) && currentNode.bonus != null) {
+            bonusRequested = false;
+            currentNode = currentNode.bonus;
+            loadLevel();
+            return;
+        }
 
-    if (bonusRequested && currentNode.bonus != null) {
-      // Enter the bonus map; currentLevel stays the same
-      bonusRequested = false;
-      currentNode = currentNode.bonus;
-      loadLevel();
-      return;
-    }
+        bonusRequested = false;
 
-    bonusRequested = false;
+        while (currentNode.parent != null) {
+            currentNode = currentNode.parent;
+            returnedFromBonus = true;
+        }
+    // Normal main-level progression
     if (currentNode.next == null) {
       rankScreen = new RankScreen(
           screenCoordinator,
@@ -196,7 +202,7 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     }
   }
 
-private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
+  private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
     int screenWidth = ScreenManager.getScreenWidth();
     int screenHeight = ScreenManager.getScreenHeight();
     float zoom = map.getZoom();
@@ -252,6 +258,10 @@ private void drawSpookyLighting(GraphicsHandler graphicsHandler) {
         map.update(player);
         spookyLightX += (player.getX() + player.getWidth() / 2f - spookyLightX) * SPOOKY_LIGHT_FOLLOW;
         spookyLightY += (player.getY() + player.getHeight() / 2f - spookyLightY) * SPOOKY_LIGHT_FOLLOW;
+        if (player.getCurrentMapTile().getTileType() == TileType.BONUS) {
+          requestBonus();
+          player.completeLevel();
+        }
         break;
       case LEVEL_COMPLETED:
         if (levelCompletedStateChangeStart) {

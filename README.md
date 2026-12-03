@@ -46,5 +46,5 @@ Changes to content in the `docs` folder will not show up on the website unless t
 
 **Kenneth Pappert**: Programmed the enemies, float, some levels, and made the art.
 **Michael Marino**: Programmed the dash, music, and Speedrun Timer.
-**Robert Yawson**: Programmed the platforms along with many other back-end tasks.
+**Robert Yawson**: Programmed the platforms and movement, along with many other back-end tasks.
 **William Merwin**: Worked on some maps along with concepts for the game.
