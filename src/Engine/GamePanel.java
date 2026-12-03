@@ -124,21 +124,40 @@ public class GamePanel extends JPanel {
 	@Override
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
-		if (doPaint) {
-			// every repaint call will schedule this method to be called
-			// when called, it will setup the graphics handler and then call this class's draw method
-			Graphics2D viewportGraphics = (Graphics2D) g.create();
+		int panelWidth = getWidth();
+		int panelHeight = getHeight();
+		g.setColor(Color.BLACK);
+		g.fillRect(0, 0, panelWidth, panelHeight);
+
+		if (doPaint && panelWidth > 0 && panelHeight > 0) {
 			double scale = Math.min(
-				(double) getWidth() / Config.GAME_WINDOW_WIDTH,
-				(double) getHeight() / Config.GAME_WINDOW_HEIGHT
+				(double) panelWidth / Config.GAME_WINDOW_WIDTH,
+				(double) panelHeight / Config.GAME_WINDOW_HEIGHT
 			);
-			int offsetX = (int) ((getWidth() - Config.GAME_WINDOW_WIDTH * scale) / 2);
-			int offsetY = (int) ((getHeight() - Config.GAME_WINDOW_HEIGHT * scale) / 2);
-			viewportGraphics.translate(offsetX, offsetY);
-			viewportGraphics.scale(scale, scale);
+			int viewportWidth = (int) Math.round(Config.GAME_WINDOW_WIDTH * scale);
+			int viewportHeight = (int) Math.round(Config.GAME_WINDOW_HEIGHT * scale);
+			int offsetX = (panelWidth - viewportWidth) / 2;
+			int offsetY = (panelHeight - viewportHeight) / 2;
+
+			// Clip and translate to the centered 4:3 viewport so zoomed maps/screens cannot bleed into the bars
+			Graphics2D viewportGraphics = (Graphics2D) g.create(offsetX, offsetY, viewportWidth, viewportHeight);
+			viewportGraphics.scale(
+				viewportWidth / (double) Config.GAME_WINDOW_WIDTH,
+				viewportHeight / (double) Config.GAME_WINDOW_HEIGHT
+			);
 			graphicsHandler.setGraphics(viewportGraphics);
 			draw();
 			viewportGraphics.dispose();
+
+			g.setColor(Color.BLACK);
+			if (offsetX > 0) {
+				g.fillRect(0, 0, offsetX, panelHeight);
+				g.fillRect(offsetX + viewportWidth, 0, panelWidth - (offsetX + viewportWidth), panelHeight);
+			}
+			if (offsetY > 0) {
+				g.fillRect(0, 0, panelWidth, offsetY);
+				g.fillRect(0, offsetY + viewportHeight, panelWidth, panelHeight - (offsetY + viewportHeight));
+			}
 		}
 	}
 }

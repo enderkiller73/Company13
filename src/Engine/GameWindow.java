@@ -20,6 +20,8 @@ public class GameWindow {
 		gamePanel = new GamePanel(this);
 		gamePanel.setFocusable(true);
 		gamePanel.requestFocusInWindow();
+		gameWindow.setBackground(Color.BLACK);
+		gameWindow.getContentPane().setBackground(Color.BLACK);
 		gameWindow.setContentPane(gamePanel);
 		gameWindow.setResizable(false);
 		gameWindow.pack();
@@ -35,16 +37,24 @@ public class GameWindow {
 			graphicsDevice.setFullScreenWindow(null);
 			gameWindow.dispose();
 			gameWindow.setUndecorated(false);
+			gameWindow.setResizable(false);
 			gameWindow.setBounds(windowedBounds);
 			gameWindow.setVisible(true);
 		} else {
 			windowedBounds = gameWindow.getBounds();
 			gameWindow.dispose();
 			gameWindow.setUndecorated(true);
-			graphicsDevice.setFullScreenWindow(gameWindow);
-			gameWindow.setVisible(true);
+			gameWindow.setResizable(true);
+			if (graphicsDevice.isFullScreenSupported()) {
+				graphicsDevice.setFullScreenWindow(gameWindow);
+			} else {
+				gameWindow.setBounds(graphicsDevice.getDefaultConfiguration().getBounds());
+				gameWindow.setVisible(true);
+			}
 		}
 		fullscreen = !fullscreen;
+		gamePanel.revalidate();
+		gamePanel.repaint();
 		gamePanel.requestFocusInWindow();
 	}
 
