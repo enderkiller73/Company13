@@ -3,6 +3,7 @@ package Enemies;
 import Builders.FrameBuilder;
 import Enemies.DinosaurEnemy.DinosaurState;
 import Engine.ImageLoader;
+import EnhancedMapTiles.BossAttack;
 import GameObject.Frame;
 import GameObject.ImageEffect;
 import GameObject.SpriteSheet;

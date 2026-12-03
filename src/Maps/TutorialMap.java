@@ -1,10 +1,11 @@
 package Maps;
 
-import EnhancedMapTiles.EndLevelBox;
-import EnhancedMapTiles.GnomeCollectable;
 import Level.*;
 import Tilesets.GrassLevelsTileset;
 import Utils.Direction;
+import EnhancedMapTiles.*;
+import GameObject.Rectangle;
+import Engine.ImageLoader;
 
 import java.util.ArrayList;
 
@@ -41,16 +42,16 @@ public class TutorialMap extends Map {
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
                 ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
-                // HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
-                //         ImageLoader.load("GreenPlatform.png"),
-                //         getMapTile(24, 6).getLocation(),
-                //         getMapTile(27, 6).getLocation(),
-                //         TileType.JUMP_THROUGH_PLATFORM,
-                //         3,
-                //         new Rectangle(0, 6,16,4),
-                //         Direction.RIGHT
-                // );
-                // enhancedMapTiles.add(hmp);
+                HorizontalMovingPlatform hmp = new HorizontalMovingPlatform(
+                        ImageLoader.load("GreenPlatform.png"),
+                        getMapTile(24, 6).getLocation(),
+                        getMapTile(27, 6).getLocation(),
+                        TileType.JUMP_THROUGH_PLATFORM,
+                        3,
+                        new Rectangle(0, 6,16,4),
+                        Direction.RIGHT
+                );
+                enhancedMapTiles.add(hmp);
 
                 // enhancedMapTiles.add(new EndLevelBox(getMapTile(49, 10).getLocation()));
 

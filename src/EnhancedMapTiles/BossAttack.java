@@ -1,4 +1,4 @@
-package Enemies;
+package EnhancedMapTiles;
 
 import Builders.FrameBuilder;
 import Engine.ImageLoader;
@@ -12,6 +12,7 @@ import Level.Player;
 import Level.TileType;
 import Utils.Direction;
 import Utils.Point;
+import java.lang.Thread;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -55,16 +56,20 @@ public class BossAttack extends Enemy {
         int i;
         if (hasCollided) {
             if (entityCollidedWith != null && entityCollidedWith instanceof MapTile) {
-                if (((MapTile)entityCollidedWith).getTileType() == TileType.NOT_PASSABLE) {
-                    savedTileType = ((MapTile)entityCollidedWith).getTileType();
-                    for (i = 0; frameLimit > i; i++) {
-                        ((MapTile)entityCollidedWith).setTileType(TileType.PASSABLE); 
-                    }
-                    // if (frameLimit == i) {
-                    //     ((MapTile)entityCollidedWith).setTileType(savedTileType);
-                    //     System.out.println("it works fn");
-                    // }
-                }
+                // if (((MapTile)entityCollidedWith).getTileType() == TileType.NOT_PASSABLE) {
+                //     savedTileType = ((MapTile)entityCollidedWith).getTileType();
+                //     for (i = 0; i < 22; i++) {
+                //         ((MapTile)entityCollidedWith).setTileType(TileType.PASSABLE);
+                //         if (frameLimit == i) {
+
+                //             ((MapTile)entityCollidedWith).setTileType(savedTileType);
+                //             System.out.println("it works fn");
+                //         } 
+                //     }
+                //     // ((MapTile)entityCollidedWith).setTileType(savedTileType);
+                //     // System.out.println("it works fn");
+                // }
+                moveY(movementSpeed);
             }
         }
     }
