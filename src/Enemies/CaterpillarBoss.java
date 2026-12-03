@@ -22,7 +22,7 @@ import java.util.Random;
 public class CaterpillarBoss extends Enemy {
     private float gravity = .5f;
     private float fallAmount = 1.0f;
-    private float movementSpeed = 2f;
+    private float movementSpeed = 4f;
     private int walkingTime;
     private int idleTime;
     private int sproutTime = 20;
@@ -31,17 +31,15 @@ public class CaterpillarBoss extends Enemy {
     private Direction facingDirection;
     private AirGroundState airGroundState;
     private Random rand = new Random();
-    protected Point startLocation;
-    protected Point endLocation;
+    protected Point location;
     private int shootTimer;
     private int shootWaitTimer;
     private SpikeState spikeState;
     private SpikeState prevSpikeState;
 
-    public CaterpillarBoss(Point startLocation, Point endLocation, Direction facingDirection) {
-        super(startLocation.x, startLocation.y, new SpriteSheet(ImageLoader.load("BuddingFlower.png"), 63, 63), "WALK_RIGHT");
-        this.startLocation = startLocation;
-        this.endLocation = endLocation;
+    public CaterpillarBoss(Point location, Direction facingDirection) {
+        super(location.x, location.y, new SpriteSheet(ImageLoader.load("Caterpillar.png"), 63, 63), "IDLE_RIGHT");
+        this.location = location;
         this.startFacingDirection = facingDirection;
         this.initialize();
     }
@@ -50,18 +48,19 @@ public class CaterpillarBoss extends Enemy {
    public void initialize() {
         super.initialize();
         facingDirection = startFacingDirection;
+
         if (facingDirection == Direction.RIGHT) {
-            currentAnimationName = "WALK_RIGHT";
+            spikeState = SpikeState.IDLE;
+            currentAnimationName = "IDLE_RIGHT";
         } else if (facingDirection == Direction.LEFT) {
-            currentAnimationName = "WALK_LEFT";
-        }
+            spikeState = SpikeState.IDLE;
+            currentAnimationName = "IDLE_LEFT";
+        } 
+        
         airGroundState = AirGroundState.GROUND;
 
-        spikeState = SpikeState.IDLE;
         prevSpikeState = spikeState;
         facingDirection = startFacingDirection;
-        currentAnimationName = "IDLE";
-    
         airGroundState = AirGroundState.GROUND;
 
         // every certain number of frames, the fireball will be shot out
@@ -74,68 +73,68 @@ public class CaterpillarBoss extends Enemy {
         float moveAmountY = 0;
 
         // add gravity (if in air, this will cause bug to fall)
-        moveAmountY += gravity;
+        moveAmountY = fallAmount * (gravity + 1);
 
         // if on ground, walk forward based on facing direction
-        if (airGroundState == AirGroundState.GROUND) {
-            if (facingDirection == Direction.RIGHT) {
-                moveAmountX += movementSpeed;
-            } else {
-                moveAmountX -= movementSpeed;
+
+        if (spikeState == SpikeState.WALKING) {
+            if (airGroundState == AirGroundState.GROUND) {
+                if (facingDirection == Direction.RIGHT) {
+                    currentAnimationName = "WALK_RIGHT";
+                    spikeState = SpikeState.WALKING;
+                    moveXHandleCollision(moveAmountX);
+                    
+                    moveAmountX += movementSpeed;
+                } else if (facingDirection == Direction.LEFT) {
+                    currentAnimationName = "WALK_LEFT";
+                    moveAmountX -= movementSpeed;
+                    spikeState = SpikeState.WALKING;
+                    moveXHandleCollision(moveAmountX);
+                }
             }
         }
 
-        
-
-        moveAmountY += gravity;
-
-        moveXHandleCollision(moveAmountX);
         moveYHandleCollision(moveAmountY);
 
         if (shootWaitTimer == 0 && spikeState != SpikeState.SHOOT) {
             spikeState = SpikeState.SHOOT;
+            shootWaitTimer = 120;
         }
         else {
             shootWaitTimer--;
         }
-
-        currentAnimationName = "IDLE";
-            if (prevSpikeState == SpikeState.IDLE) {
-                if (shootTimer != 65) {
-                    shootTimer = 65;
-                }
-                currentAnimationName = "IDLE";
-            } else if (shootTimer == 0) {
-                currentAnimationName = "SPORE_SHOOT";
+            if ((spikeState == SpikeState.SHOOT) && (shootTimer == 50)) {
+                currentAnimationName = facingDirection == Direction.RIGHT ? "SHOOT_RIGHT" : "SHOOT_LEFT";
                 spikeState = SpikeState.SHOOT;
+                moveAmountX = 0;
             }
             else {
-                shootTimer--;
+                shootTimer --;
+                if (shootTimer <= 0) {
+                    spikeState = SpikeState.WALKING;
+                    shootTimer = 50;
+                }
             }
+            
 
-        // this is for actually having the dinosaur spit out the fireball
         if (spikeState == SpikeState.SHOOT) {
-            // define where fireball will spawn on map (x location) relative to dinosaur enemy's location
-            // and define its movement speed
             int sporeY;
             float movementSpeed;
-            currentAnimationName = "SPORE_SHOOT";
+
+            currentAnimationName = facingDirection == Direction.RIGHT ? "SHOOT_RIGHT" : "SHOOT_LEFT";
             
             sporeY = Math.round(getY()) + getHeight() - 72;
-            movementSpeed = -3f;
+            movementSpeed = -5f;
             
-
-            // define where fireball will spawn on the map (y location) relative to dinosaur enemy's location
             int sporeX = Math.round(getX() + 32);
 
-            SporeCloud sporeCloud = new SporeCloud(new Point(sporeX, sporeY), movementSpeed, 120);
+            BossAttack bossAttack = new BossAttack(new Point(sporeX, sporeY), movementSpeed, 999);
 
-
-            map.addEnemy(sporeCloud);
+            map.addEnemy(bossAttack);
 
             spikeState = SpikeState.IDLE;
 
-            shootWaitTimer = 240;
+            shootWaitTimer = 120;
         }
 
         super.update(player);
@@ -194,16 +193,94 @@ public class CaterpillarBoss extends Enemy {
                             .build()
             });
 
-            put("SPORE_SHOOT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(1, 0), 20)
+            put("WALK_RIGHT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(1, 0), 9)
                             .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build(),
-                    new FrameBuilder(spriteSheet.getSprite(1, 1), 30)
+                    new FrameBuilder(spriteSheet.getSprite(1, 1), 9)
                             .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build(),
-                    new FrameBuilder(spriteSheet.getSprite(1, 2), 20)
+                    new FrameBuilder(spriteSheet.getSprite(1, 2), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(1, 3), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build()
+            });
+
+            put("WALK_LEFT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(1, 0), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(1, 1), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(1, 2), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(1, 3), 9)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build()
+            });
+
+            put("SHOOT_LEFT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(2, 0), 10)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 1), 15)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 2), 20)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 1), 15)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 0), 10)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
+                            .build()
+            });
+
+            put("SHOOT_RIGHT", new Frame[] {
+                    new FrameBuilder(spriteSheet.getSprite(2, 0), 10)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 1), 15)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 2), 20)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 1), 15)
+                            .withScale(1)
+                            .withBounds(7, 48, 56, 16)
+                            .build(),
+                    new FrameBuilder(spriteSheet.getSprite(2, 0), 10)
                             .withScale(1)
                             .withBounds(7, 48, 56, 16)
                             .build()
@@ -212,6 +289,6 @@ public class CaterpillarBoss extends Enemy {
     }
 
     public enum SpikeState {
-        IDLE, SHOOT_WAIT, SHOOT
+        IDLE, WALKING, SHOOT
     }
 }

@@ -20,8 +20,8 @@ public class TutorialMap extends Map {
     @Override
     public ArrayList<Enemy> loadEnemies() {
          ArrayList<Enemy> enemies = new ArrayList<>();
-        // FakeRose fakeRose = new FakeRose(getMapTile(40, 15).getLocation().subtractY(25), Direction.LEFT);
-        // enemies.add(fakeRose);
+        FakeRose fakeRose = new FakeRose(getMapTile(40, 15).getLocation().subtractY(25), Direction.LEFT);
+        enemies.add(fakeRose);
 
         // EvilFlower evFl = new EvilFlower(getMapTile(6, 12).getLocation().subtractY(25), Direction.LEFT);
         // enemies.add(evFl);
@@ -31,6 +31,9 @@ public class TutorialMap extends Map {
 
         // SporeFlower spFl = new SporeFlower(getMapTile(6, 12).getLocation().subtractY(25), Direction.LEFT);
         // enemies.add(spFl);
+
+        // CaterpillarBoss ctBs = new CaterpillarBoss(getMapTile(6, 12).getLocation().subtractY(25), Direction.LEFT);
+        // enemies.add(ctBs);
         return enemies;
     }
 
@@ -50,8 +53,9 @@ public class TutorialMap extends Map {
                 // enhancedMapTiles.add(hmp);
 
                 // enhancedMapTiles.add(new EndLevelBox(getMapTile(49, 10).getLocation()));
-                // GnomeCollectable gnomeCollectable = new GnomeCollectable(getMapTile(6, 15).getLocation());
-                // enhancedMapTiles.add(gnomeCollectable);
+
+                GnomeCollectable gnomeCollectable = new GnomeCollectable(getMapTile(6, 15).getLocation());
+                enhancedMapTiles.add(gnomeCollectable);
 
             return enhancedMapTiles;
     }
