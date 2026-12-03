@@ -103,10 +103,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     Node<Supplier<Map>> secret2 = new Node<>(SecretLevel_Two::new);
     Node<Supplier<Map>> secret3 = new Node<>(SecretLevel_Three::new);
     levelList.addBonus(secret1, 0);
-    secret1.bonus = secret2;
-    secret2.parent = secret1;
-    secret2.bonus = secret3;
-    secret2.parent = secret2;
+    levelList.addBonus(secret2, 3);
+    levelList.addBonus(secret3, 4);
 
     currentNode = levelList.get(0);
     bonusReturnNode = null;
