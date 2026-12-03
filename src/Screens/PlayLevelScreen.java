@@ -26,6 +26,7 @@ import java.awt.geom.Point2D;
 import java.util.function.Supplier;
 import LevelLoader.LinkedList;
 import LevelLoader.LinkedList.Node;
+import EnhancedMapTiles.GnomeCollectable;
 
 // This class is for when the platformer game is actually being played
 public class PlayLevelScreen extends Screen implements PlayerListener {
@@ -42,6 +43,8 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
   private final KeyLocker speedrunKeyLocker = new KeyLocker();
   private boolean speedrunTimerVisible;
   private int completedCounter = 0;
+  private int MAXGNOMES = 3;
+  private int gnomesCollected = GnomeCollectable.getGnomeCollectable();
 
   // Level route: each node holds a recipe that builds a fresh Map
   private LinkedList<Supplier<Map>> levelList;
@@ -92,13 +95,17 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     }
 
     levelList = new LinkedList<>();
-    // levelList.add(Level_Six::new);
+    
     levelList.add(TutorialMap::new);
     levelList.add(LevelTwo::new);
     levelList.add(Level_Three::new);
     levelList.add(Level_Four::new);
     levelList.add(Level_Five::new);
     levelList.add(Level_Six::new);
+    levelList.add(Level_Seven::new);
+    levelList.add(Level_Eight::new);
+    levelList.add(Level_Nine::new);
+    //levelList.add(Level_Ten::new);
     // Bonus hanging off level two (index 1):
     Node<Supplier<Map>> secret1 = new Node<>(SecretLevel_One::new);
     Node<Supplier<Map>> secret2 = new Node<>(SecretLevel_Two::new);
@@ -236,6 +243,13 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
       rankScreen.update();
       return;
     }
+
+    // if (map instanceof Level_Nine && playLevelScreenState == PlayLevelScreenState.LEVEL_COMPLETED) {
+    //   if (gnomesCollected != MAXGNOMES) {
+    //     levelList.remove(Level_Ten::new);
+    //   }
+    // }
+        
     if (Keyboard.isKeyUp(Key.T)) {
       speedrunKeyLocker.unlockKey(Key.T);
     } else if (!speedrunKeyLocker.isKeyLocked(Key.T)) {

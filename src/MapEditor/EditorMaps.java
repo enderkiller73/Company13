@@ -17,8 +17,8 @@ public class EditorMaps {
             add("Level_Six");
             add("Level_Seven");
             add("Level_Eight");
-            // add("Level_Nine");
-            // add("Level_Ten");
+            add("Level_Nine");
+            add("Level_Ten");
             // add("DemoLevelOneMap");
             add("SecretLevel_One");
             add("SecretLevel_Two");
@@ -48,10 +48,10 @@ public class EditorMaps {
                 return new Level_Seven();
             case "Level_Eight":
                 return new Level_Eight();
-            // case "Level_Nine":
-            //     return new Level_Nine();
-            // case "Level_Ten":
-            //     return new Level_Ten();
+            case "Level_Nine":
+                return new Level_Nine();
+            case "Level_Ten":
+                return new Level_Ten();
             // case "DemoLevelOneMap":
             //     return new DemoLevelOneMap();
             case "SecretLevel_One":
