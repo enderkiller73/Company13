@@ -21,7 +21,7 @@ import java.util.ArrayList;
 public class SecretLevel_Two extends Map {
     public SecretLevel_Two() {
         super("SecretLevel_Two.txt", new SecretTileset2());
-        this.playerStartPosition = getMapTile(1, 17).getLocation();
+        this.playerStartPosition = getMapTile(1, 17).getLocation() ;
     }
 
 

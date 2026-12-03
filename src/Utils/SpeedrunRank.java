@@ -3,14 +3,14 @@ package Utils;
 import java.awt.Color;
 
 public enum SpeedrunRank {
-    S("S", "Savage!", "< 3:00", new Color(255, 215, 0), "Savage.wav", "S.png"),
-    A("A", "Apocolyptic!", "< 4:00", new Color(216, 115, 255), "A rank.wav", "A.png"),
-    B("B", "Bad Ass!", "< 5:00", new Color(96, 180, 255), "BadAss.wav", "B.png"),
-    C("C", "Crazy!", "5:00+", new Color(180, 190, 205), "Crazy.wav", "C.png");
+    S("S", "Savage!", "< 5:00", new Color(255, 215, 0), "Savage.wav", "S.png"),
+    A("A", "Apocolyptic!", "< 7:00", new Color(216, 115, 255), "A rank.wav", "A.png"),
+    B("B", "Bad Ass!", "< 9:00", new Color(96, 180, 255), "BadAss.wav", "B.png"),
+    C("C", "Crazy!", "9:00+", new Color(180, 190, 205), "Crazy.wav", "C.png");
 
-    public static final long S_MAX_EXCLUSIVE_MILLIS = 180_000L;
-    public static final long A_MAX_EXCLUSIVE_MILLIS = 240_000L;
-    public static final long B_MAX_EXCLUSIVE_MILLIS = 300_000L;
+    public static final long S_MAX_EXCLUSIVE_MILLIS = 300_000L;
+    public static final long A_MAX_EXCLUSIVE_MILLIS = 420_000L;
+    public static final long B_MAX_EXCLUSIVE_MILLIS = 540_000L;
 
     private final String letter;
     private final String title;
