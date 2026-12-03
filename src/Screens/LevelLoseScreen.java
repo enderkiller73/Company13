@@ -28,7 +28,7 @@ public class LevelLoseScreen extends Screen {
         loseMessage = new SpriteFont("You lose!", 350, 239, "Times New Roman", 30, Color.white);
         instructions = new SpriteFont("Press Space to try again or Escape to go back to the main menu", 165, 279,"Times New Roman", 20, Color.white);
         try {
-            image = ImageIO.read(new File(Config.IMAGES_PATH, "LeEpicDeathScreen.png"));
+            image = ImageIO.read(new File(Config.IMAGES_PATH, "DeathScreenForReal.png"));
         } catch (IOException e) {
             System.err.println("Unable to load death cutscene image: " + e.getMessage());
         }

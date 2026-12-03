@@ -1,6 +1,8 @@
 package Maps;
 
 import Level.*;
+import NPCs.BugEatingGuy;
+import NPCs.WarningSign;
 import Tilesets.GrassLevelsTileset;
 import Utils.Direction;
 import EnhancedMapTiles.*;
@@ -64,6 +66,10 @@ public class TutorialMap extends Map {
     @Override
     public ArrayList<NPC> loadNPCs() {
         ArrayList<NPC> npcs = new ArrayList<>();
+
+        WarningSign Signg = new WarningSign(getMapTile(53, 10).getLocation().subtractY(14));
+        npcs.add(Signg);
+
         return npcs;
     }
 }

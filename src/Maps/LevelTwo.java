@@ -8,7 +8,7 @@ import EnhancedMapTiles.EndLevelBox;
 import EnhancedMapTiles.HorizontalMovingPlatform;
 import GameObject.Rectangle;
 import Level.*;
-import NPCs.Walrus;
+import NPCs.*;
 import Tilesets.GrassLevelsTileset;
 import Utils.Direction;
 
@@ -72,7 +72,12 @@ public class LevelTwo extends Map {
     public ArrayList<NPC> loadNPCs() {
         ArrayList<NPC> npcs = new ArrayList<>();
 
+        WarningSign Signg = new WarningSign(getMapTile(2, 11).getLocation().subtractY(14));
+        npcs.add(Signg);
 
+        BugEatingGuy BugGuy = new BugEatingGuy(getMapTile(22, 44).getLocation().subtractY(14));
+        npcs.add(BugGuy);
+        
         // Walrus walrus = new Walrus(getMapTile(30, 10).getLocation().subtractY(13));
         // npcs.add(walrus);
 
