@@ -41,8 +41,7 @@ public class BossAttack extends Enemy {
         if (existenceFrames == 0) {
             this.mapEntityStatus = MapEntityStatus.REMOVED;
         } else {
-            // move fireball forward
-            moveYHandleCollision(movementSpeed);
+            moveY(movementSpeed);
             super.update(player);
         }
         existenceFrames--;

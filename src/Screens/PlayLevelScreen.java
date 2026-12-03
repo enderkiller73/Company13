@@ -92,13 +92,13 @@ public class PlayLevelScreen extends Screen implements PlayerListener {
     }
 
     levelList = new LinkedList<>();
-    levelList.add(Level_Six::new);
+    // levelList.add(Level_Six::new);
     levelList.add(TutorialMap::new);
     levelList.add(LevelTwo::new);
     levelList.add(Level_Three::new);
     levelList.add(Level_Four::new);
     levelList.add(Level_Five::new);
-    // levelList.add(Level_Six::new);
+    levelList.add(Level_Six::new);
     // Bonus hanging off level two (index 1):
     Node<Supplier<Map>> secret1 = new Node<>(SecretLevel_One::new);
     Node<Supplier<Map>> secret2 = new Node<>(SecretLevel_Two::new);

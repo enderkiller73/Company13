@@ -394,7 +394,7 @@ public class GrassLevelsTileset extends Tileset {
 
         mapTiles.add(underGEscapeTile);
     
-        Frame passableGroundFrame = new FrameBuilder(getSubImage(0,3))
+   Frame passableGroundFrame = new FrameBuilder(getSubImage(0,3))
                 .withScale(tileScale)
                 .build();
 
@@ -402,6 +402,15 @@ public class GrassLevelsTileset extends Tileset {
                 .withTileType(TileType.PASSABLE);
 
         mapTiles.add(passableGroundTile);
+        
+   Frame underGEndFrame = new FrameBuilder(getSubImage(4,1))
+                .withScale(tileScale)
+                .build();
+
+        MapTileBuilder underGEndTile = new MapTileBuilder(underGEndFrame)
+                .withTileType(TileType.END);
+
+        mapTiles.add(underGEndTile);
 
         return mapTiles;
     }

@@ -96,7 +96,7 @@ public class CaterpillarBoss extends Enemy {
 
         if (shootWaitTimer == 0 && spikeState != SpikeState.SHOOT) {
             spikeState = SpikeState.SHOOT;
-            shootWaitTimer = 120;
+            shootWaitTimer = 100;
         }
         else {
             shootWaitTimer--;
@@ -132,7 +132,7 @@ public class CaterpillarBoss extends Enemy {
 
             spikeState = SpikeState.IDLE;
 
-            shootWaitTimer = 120;
+            shootWaitTimer = 100;
         }
 
         super.update(player);
