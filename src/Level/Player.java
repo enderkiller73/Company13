@@ -874,10 +874,8 @@ public abstract class Player extends GameObject {
     listeners.add(listener);
   }
 
-  // ---- Dash afterimage trail ----
-  // while dashing, a faded copy of the current frame is left behind every frame
-  private static final int DASH_TRAIL_LIFE = 10; // frames a ghost sticks around
-  private static final float DASH_TRAIL_ALPHA = 0.5f; // starting opacity of a fresh ghost
+  private static final int DASH_TRAIL_LIFE = 3; 
+  private static final float DASH_TRAIL_ALPHA = 0.5f; 
 
   private static class DashGhost {
     BufferedImage image;
