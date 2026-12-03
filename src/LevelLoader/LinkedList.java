@@ -12,6 +12,7 @@ public class LinkedList<T> {
     public Node<T> next;
     public Node<T> prev;
     public Node<T> bonus;
+    public Node<T> parent;
 
     public Node(T data) {
       this.data = data;
@@ -71,15 +72,8 @@ public class LinkedList<T> {
   }
 
   public void addBonus(Node<T> bonus, int index) {
-    Node<T> node = this.tail;
-    if (index < 0 || index >= size) {
-      throw new IndexOutOfBoundsException();
-    }
-    for (int i = size - 1; i > index; i--) {
-      node = node.prev;
-    }
+    Node<T> node = get(index);
     node.bonus = bonus;
-    bonus.prev = node;
-
+    bonus.parent = node;
   }
 }

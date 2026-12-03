@@ -309,7 +309,7 @@ public class Rose extends Player {
             });
 
             put("DASH_LEFT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(7, 0),999)
+                    new FrameBuilder(spriteSheet.getSprite(7, 0),5)
                             .withScale(2)
                             .withImageEffect(ImageEffect.FLIP_HORIZONTAL)
                             .withBounds(8, 16, 16, 16)
@@ -326,7 +326,7 @@ public class Rose extends Player {
                             .build(),
             });
             put("DASH_RIGHT", new Frame[] {
-                    new FrameBuilder(spriteSheet.getSprite(7, 0),999)
+                    new FrameBuilder(spriteSheet.getSprite(7, 0),5)
                             .withScale(2)
                             .withBounds(8, 16, 16, 16)
                             .build(),

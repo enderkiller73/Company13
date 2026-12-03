@@ -18,9 +18,9 @@ public class GnomeCollectable extends EnhancedMapTile {
     public int timer = -1;
     private boolean isIntersecting = false;
 
-    public GnomeCollectable(Point location) {
-        super(location.x, location.y, new SpriteSheet(ImageLoader.load("gnomeCollectable.png"), 63, 63), TileType.PASSABLE);
-    }
+  public GnomeCollectable(Point location) {
+    super(location.x, location.y, new SpriteSheet(ImageLoader.load("gnomeCollectable.png"), 63, 63), TileType.BONUS);
+  }
 
     @Override
     public void update(Player player) {

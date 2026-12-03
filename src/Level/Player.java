@@ -1,11 +1,16 @@
 package Level;
 
+import Engine.GraphicsHandler;
 import Engine.Key;
 import Engine.KeyLocker;
 import Engine.Keyboard;
 import Engine.SoundEffectPlayer;
 import GameObject.GameObject;
+import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
+import java.awt.AlphaComposite;
+import java.awt.Composite;
+import java.awt.Graphics2D;
 import Tilesets.CommonTileset;
 import Utils.AirGroundState;
 import Utils.Direction;
@@ -66,6 +71,11 @@ public abstract class Player extends GameObject {
   protected AirWallState airWallState;
   protected AirWallState previousAirWallState;
   protected LevelState levelState;
+  protected MapTile currentMapTile;
+
+  public MapTile getCurrentMapTile() {
+    return currentMapTile;
+  }
 
   // classes that listen to player events can be added to this list
   protected ArrayList<PlayerListener> listeners = new ArrayList<>();
@@ -253,6 +263,7 @@ public abstract class Player extends GameObject {
 
       // update player's animation
       super.update();
+      updateDashTrail();
     }
 
     // if player has beaten level
@@ -644,20 +655,20 @@ public abstract class Player extends GameObject {
   protected void handlePlayerAnimation() {
     int centerX = Math.round(getBounds().getX1()) + Math.round(getBounds().getWidth() / 2f);
     int centerY = Math.round(getBounds().getY1()) + Math.round(getBounds().getHeight() / 2f);
-    MapTile currentMapTile = map.getTileByPosition(centerX, centerY);
+    currentMapTile = map.getTileByPosition(centerX, centerY);
 
     if (currentMapTile != null && currentMapTile.getTileType() == TileType.BONUS) {
-        completeLevel();
-        System.out.println("Diddly Blud beat the level");
-      }
+      completeLevel();
+      System.out.println("Diddly Blud beat the level");
+    }
     if (currentMapTile != null && currentMapTile.getTileType() == TileType.END) {
-        completeLevel();
-        System.out.println("Diddly Blud beat the level");
-      }
+      completeLevel();
+      System.out.println("Diddly Blud beat the level");
+    }
     if (currentMapTile != null && currentMapTile.getTileType() == TileType.KILL) {
-        levelState = LevelState.PLAYER_DEAD;
-        System.out.println("Bro Should be Dead");
-      }
+      levelState = LevelState.PLAYER_DEAD;
+      System.out.println("Bro Should be Dead");
+    }
 
     if (playerState == PlayerState.STANDING) {
       // sets animation to a STAND animation based on which way player is facing
@@ -669,11 +680,10 @@ public abstract class Player extends GameObject {
         this.currentAnimationName = facingDirection == Direction.RIGHT ? "SWIM_STAND_RIGHT" : "SWIM_STAND_LEFT";
       }
 
-
     } else if (playerState == PlayerState.WALKING) {
       // sets animation to a WALK animation based on which way player is facing
       this.currentAnimationName = facingDirection == Direction.RIGHT ? "WALK_RIGHT" : "WALK_LEFT";
-      
+
     } else if (playerState == PlayerState.CROUCHING) {
       // sets animation to a CROUCH animation based on which way player is facing
       this.currentAnimationName = facingDirection == Direction.RIGHT ? "CROUCH_RIGHT" : "CROUCH_LEFT";
@@ -689,7 +699,7 @@ public abstract class Player extends GameObject {
       } else {
         this.currentAnimationName = facingDirection == Direction.RIGHT ? "FALL_RIGHT" : "FALL_LEFT";
       }
-      
+
     } else if (playerState == PlayerState.CLIMBING) {
       if (airGroundState == AirGroundState.AIR) {
         if (climbFrameCount + climbStartFrame <= 40) {
@@ -698,11 +708,15 @@ public abstract class Player extends GameObject {
           currentAnimationName = facingDirection == Direction.RIGHT ? "FALL_RIGHT" : "FALL_LEFT";
         }
       }
-      
+
     } else if (playerState == PlayerState.THROWING) {
       this.currentAnimationName = facingDirection == Direction.RIGHT ? "THROW_RIGHT" : "THROW_LEFT";
-      
+
     } else if (playerState == PlayerState.DASHING) {
+      this.currentAnimationName = facingDirection == Direction.RIGHT ? "DASH_RIGHT" : "DASH_LEFT";
+    }
+
+    if (isDashing) {
       this.currentAnimationName = facingDirection == Direction.RIGHT ? "DASH_RIGHT" : "DASH_LEFT";
     }
   }
@@ -784,14 +798,14 @@ public abstract class Player extends GameObject {
       increaseMomentumY();
       super.update();
       moveYHandleCollision(moveAmountY);
-      completedTimer ++;
+      completedTimer++;
     }
     // move player to the right until it walks off screen
     else if (map.getCamera().containsDraw(this) && completedTimer < 120) {
       currentAnimationName = "WALK_RIGHT";
       super.update();
       moveXHandleCollision(walkSpeed);
-      completedTimer ++;
+      completedTimer++;
     } else {
       // tell all player listeners that the player has finished the level
       for (PlayerListener listener : listeners) {
@@ -858,6 +872,54 @@ public abstract class Player extends GameObject {
 
   public void addListener(PlayerListener listener) {
     listeners.add(listener);
+  }
+
+  private static final int DASH_TRAIL_LIFE = 3; 
+  private static final float DASH_TRAIL_ALPHA = 0.5f; 
+
+  private static class DashGhost {
+    BufferedImage image;
+    ImageEffect effect;
+    int x, y, width, height; // world position
+    int age = 0;
+  }
+
+  private final ArrayList<DashGhost> dashTrail = new ArrayList<>();
+
+  private void updateDashTrail() {
+    for (int i = dashTrail.size() - 1; i >= 0; i--) {
+      if (++dashTrail.get(i).age >= DASH_TRAIL_LIFE) {
+        dashTrail.remove(i);
+      }
+    }
+    if (isDashing) {
+      DashGhost ghost = new DashGhost();
+      ghost.image = currentFrame.getImage();
+      ghost.effect = currentFrame.getImageEffect();
+      ghost.x = Math.round(x);
+      ghost.y = Math.round(y);
+      ghost.width = Math.round(currentFrame.getWidth() * scaleX);
+      ghost.height = Math.round(currentFrame.getHeight() * scaleY);
+      dashTrail.add(ghost);
+    }
+  }
+
+  @Override
+  public void draw(GraphicsHandler graphicsHandler) {
+    if (!dashTrail.isEmpty() && map != null) {
+      Graphics2D g = graphicsHandler.getGraphics();
+      Composite oldComposite = g.getComposite();
+      for (DashGhost ghost : dashTrail) {
+        float alpha = DASH_TRAIL_ALPHA * (1f - ghost.age / (float) DASH_TRAIL_LIFE);
+        g.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, alpha)));
+        graphicsHandler.drawImage(ghost.image,
+            ghost.x - Math.round(map.getCamera().getX()),
+            ghost.y - Math.round(map.getCamera().getY()),
+            ghost.width, ghost.height, ghost.effect);
+      }
+      g.setComposite(oldComposite);
+    }
+    super.draw(graphicsHandler);
   }
 
   // Uncomment this to have game draw player's bounds to make it easier to
