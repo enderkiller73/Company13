@@ -52,6 +52,7 @@ public class BuddingFlower extends Enemy {
             buddingState = BuddingState.WALKING;
         } else if (facingDirection == Direction.LEFT) {
             currentAnimationName = "WALK_LEFT";
+            buddingState = BuddingState.WALKING;
         }
         airGroundState = AirGroundState.GROUND;
 

@@ -23,6 +23,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import EnhancedMapTiles.GnomeCollectable;
 
 // End-of-run screen showing the player's final speedrun time and rank.
 public class RankScreen extends Screen implements AutoCloseable {

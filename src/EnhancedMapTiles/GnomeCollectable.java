@@ -14,9 +14,9 @@ import java.util.HashMap;
 // This class is for the end level gold box tile
 // when the player touches it, it will tell the player that the level has been completed
 public class GnomeCollectable extends EnhancedMapTile {
-    public int timesCollected = 0;
+    public static int gnomesCollected = 0;
+    public int timer = -1;
     private boolean isIntersecting = false;
-    private boolean prevIntersect = false;
 
     public GnomeCollectable(Point location) {
         super(location.x, location.y, new SpriteSheet(ImageLoader.load("gnomeCollectable.png"), 63, 63), TileType.PASSABLE);
@@ -28,11 +28,26 @@ public class GnomeCollectable extends EnhancedMapTile {
         if (intersects(player)) {
             player.completeLevel();
             isIntersecting = true;
+            timer = 10;
         }
         else {
             isIntersecting = false;
         }
+        if (timer > 0) {
+            for (int i = 0; timer > i; i++) {
+                timer --;
+            }
+        }
+        else if (timer == 0) {
+            gnomesCollected ++;
+            timer = -1;
+        }
     }
+
+    public static int getGnomeCollectable () {
+        return gnomesCollected;
+    }
+
 
     @Override
     public HashMap<String, Frame[]> loadAnimations(SpriteSheet spriteSheet) {
