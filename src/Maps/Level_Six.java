@@ -2,6 +2,7 @@ package Maps;
 
 
 import Enemies.BugEnemy;
+import Enemies.CaterpillarBoss;
 import Enemies.DinosaurEnemy;
 import Engine.ImageLoader;
 import EnhancedMapTiles.EndLevelBox;
@@ -27,8 +28,15 @@ public class Level_Six extends Map {
     @Override
     public ArrayList<Enemy> loadEnemies() {
         ArrayList<Enemy> enemies = new ArrayList<>();
+        
+        CaterpillarBoss ctBs1 = new CaterpillarBoss(getMapTile(6, 19).getLocation().subtractY(25), Direction.LEFT);
+        enemies.add(ctBs1);
 
+        CaterpillarBoss ctBs2 = new CaterpillarBoss(getMapTile(12, 19).getLocation().subtractY(25), Direction.LEFT);
+        enemies.add(ctBs2);
 
+        CaterpillarBoss ctBs3 = new CaterpillarBoss(getMapTile(24, 19).getLocation().subtractY(25), Direction.LEFT);
+        enemies.add(ctBs3);
         // BugEnemy bugEnemy = new BugEnemy(getMapTile(16, 10).getLocation().subtractY(25), Direction.LEFT);
         // enemies.add(bugEnemy);
 

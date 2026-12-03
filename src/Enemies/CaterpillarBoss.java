@@ -8,6 +8,7 @@ import GameObject.ImageEffect;
 import GameObject.SpriteSheet;
 import Level.Enemy;
 import Level.MapEntity;
+import Level.MapTile;
 import Level.Player;
 import Level.PlayerState;
 import Utils.AirGroundState;
@@ -77,23 +78,19 @@ public class CaterpillarBoss extends Enemy {
 
         // if on ground, walk forward based on facing direction
 
-        if (spikeState == SpikeState.WALKING) {
-            if (airGroundState == AirGroundState.GROUND) {
-                if (facingDirection == Direction.RIGHT) {
-                    currentAnimationName = "WALK_RIGHT";
-                    spikeState = SpikeState.WALKING;
-                    moveXHandleCollision(moveAmountX);
-                    
-                    moveAmountX += movementSpeed;
-                } else if (facingDirection == Direction.LEFT) {
-                    currentAnimationName = "WALK_LEFT";
-                    moveAmountX -= movementSpeed;
-                    spikeState = SpikeState.WALKING;
-                    moveXHandleCollision(moveAmountX);
-                }
+        if (airGroundState == AirGroundState.GROUND) {
+            if (facingDirection == Direction.RIGHT) {
+                currentAnimationName = "WALK_RIGHT";
+                spikeState = SpikeState.WALKING;
+                moveAmountX += movementSpeed;
+            } else if (facingDirection == Direction.LEFT) {
+                currentAnimationName = "WALK_LEFT";
+                moveAmountX -= movementSpeed;
+                spikeState = SpikeState.WALKING;
             }
         }
 
+        moveXHandleCollision(moveAmountX);
         moveYHandleCollision(moveAmountY);
 
         if (shootWaitTimer == 0 && spikeState != SpikeState.SHOOT) {
@@ -145,12 +142,14 @@ public class CaterpillarBoss extends Enemy {
         // if bug has collided into something while walking forward,
         // it turns around (changes facing direction)
         if (hasCollided) {
-            if (direction == Direction.RIGHT) {
-                facingDirection = Direction.LEFT;
-                currentAnimationName = "WALK_LEFT";
-            } else {
-                facingDirection = Direction.RIGHT;
-                currentAnimationName = "WALK_RIGHT";
+            if (entityCollidedWith instanceof MapTile) {
+                if (direction == Direction.RIGHT) {
+                    facingDirection = Direction.LEFT;
+                    currentAnimationName = "WALK_LEFT";
+                } else {
+                    facingDirection = Direction.RIGHT;
+                    currentAnimationName = "WALK_RIGHT";
+                }
             }
         }
     }

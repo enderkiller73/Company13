@@ -7,11 +7,14 @@ import GameObject.SpriteSheet;
 import Level.Enemy;
 import Level.MapEntity;
 import Level.MapEntityStatus;
+import Level.MapTile;
 import Level.Player;
+import Level.TileType;
 import Utils.Direction;
 import Utils.Point;
 
 import java.util.HashMap;
+import java.util.Map;
 
 // This class is for the fireball enemy that the DinosaurEnemy class shoots out
 // it will travel in a straight line (x axis) for a set time before disappearing
@@ -47,9 +50,23 @@ public class BossAttack extends Enemy {
     @Override
     public void onEndCollisionCheckY(boolean hasCollided, Direction direction, MapEntity entityCollidedWith) {
         // if fireball collides with anything solid on the x axis, it is removed
-        // if (hasCollided) {
-        //     this.mapEntityStatus = MapEntityStatus.REMOVED;
-        // }
+        TileType savedTileType; 
+        int frameLimit = 20;
+        int i;
+        if (hasCollided) {
+            if (entityCollidedWith != null && entityCollidedWith instanceof MapTile) {
+                if (((MapTile)entityCollidedWith).getTileType() == TileType.NOT_PASSABLE) {
+                    savedTileType = ((MapTile)entityCollidedWith).getTileType();
+                    for (i = 0; frameLimit > i; i++) {
+                        ((MapTile)entityCollidedWith).setTileType(TileType.PASSABLE); 
+                    }
+                    // if (frameLimit == i) {
+                    //     ((MapTile)entityCollidedWith).setTileType(savedTileType);
+                    //     System.out.println("it works fn");
+                    // }
+                }
+            }
+        }
     }
 
     @Override
